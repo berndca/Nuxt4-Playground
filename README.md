@@ -6,11 +6,11 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:82dc8f5d231612496216c55fc0923609cb36decea353e8af8e692185faf936a2 -->
+<!-- coderabbit-ai-generated-section:v1:8fd8bddefd5ca10fe8e1fb61e032b8da7a6c3e8e6d70a769f0f2f73ed535c24d -->
 
 ### Public gallery on Cloudflare
 
-In Cloudflare Workers Builds, set the root directory to the repository root, the build command to `pnpm run build:public`, and the deploy command to `pnpm exec wrangler deploy --config wrangler.public.jsonc`. If branch previews are enabled, use `pnpm exec wrangler preview --config wrangler.public.jsonc` as the preview command.
+Connect Cloudflare Workers Builds to the public Worker named `gallery-frontend-public`. Set the root directory to the repository root, the build command to `pnpm run build:public`, and the deploy command to `pnpm exec wrangler deploy --config wrangler.public.jsonc`. If branch previews are enabled, use `pnpm exec wrangler preview --config wrangler.public.jsonc` as the preview command.
 
 The public build generates `.output/public`. The public Wrangler config serves that directory as a single page app, including direct album links. It needs no server entry point or private bucket binding.
 
@@ -21,7 +21,7 @@ pnpm run build:public
 pnpm exec wrangler deploy --config wrangler.public.jsonc --dry-run
 ```
 
-Keep `wrangler.jsonc` for the private Worker; use the explicit public config for this deployment.
+Keep `wrangler.jsonc` for the private Worker named `gallery-frontend`; use the explicit public config for this deployment.
 
 <!-- /coderabbit-ai-generated:v1 -->
 

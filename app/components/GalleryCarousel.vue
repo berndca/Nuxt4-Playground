@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useDocumentVisibility, useEventListener } from '@vueuse/core'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useDocumentVisibility } from '@vueuse/core'
 import { useUiStore } from '../stores/ui'
 import type { ImageConfig, Photo } from '../types/manifest'
 import { imageUrl, previewVariant } from '../utils/images'
@@ -9,9 +9,9 @@ import { CAROUSEL_DELAY } from '../utils/prefs'
 
 const props = defineProps<{ photos: Photo[]; images: ImageConfig }>()
 const ui = useUiStore()
-const region = ref<HTMLElement>()
+const viewerDialog = ref<HTMLDialogElement>()
+const fullscreenButton = ref<HTMLButtonElement>()
 const fullscreen = ref(false)
-const fullscreenSupported = ref(false)
 const fullscreenError = ref('')
 const loop = ref(true)
 const playing = ref(false)
@@ -63,28 +63,45 @@ watch([playing, canPlay, () => ui.carouselDelay, src, settledImage, visibility],
   onCleanup(() => window.clearTimeout(timer))
 })
 
-onMounted(() => { fullscreenSupported.value = !!document.fullscreenEnabled && !!region.value?.requestFullscreen })
-useEventListener(region, 'fullscreenchange', () => { fullscreen.value = document.fullscreenElement === region.value })
-
 async function toggleFullscreen() {
   fullscreenError.value = ''
+  const dialog = viewerDialog.value
+  if (!dialog) return
+  if (fullscreen.value) {
+    dialog.close()
+    return
+  }
+  fullscreen.value = true
+  await nextTick()
   try {
-    if (fullscreen.value) await document.exitFullscreen()
-    else await region.value?.requestFullscreen()
+    dialog.showModal()
   } catch {
-    fullscreenError.value = 'Full screen could not be opened or closed.'
+    fullscreen.value = false
+    fullscreenError.value = 'The full screen viewer could not be opened.'
   }
 }
+
+async function onViewerClosed() {
+  fullscreen.value = false
+  await nextTick()
+  fullscreenButton.value?.focus()
+}
+
+onBeforeUnmount(() => {
+  if (viewerDialog.value?.open) viewerDialog.value.close()
+})
 
 const CONTROL = 'rounded border border-neutral-400 px-3 py-1.5 hover:bg-white/15 disabled:opacity-40'
 </script>
 
 <template>
+  <dialog ref="viewerDialog" class="viewer-dialog" aria-label="Full screen photo carousel" @close="onViewerClosed" />
+  <Teleport :to="viewerDialog ?? 'body'" :disabled="!fullscreen">
   <section
-    ref="region"
     aria-label="Photo carousel"
     tabindex="0"
-    class="carousel flex h-[min(72dvh,52rem)] min-h-72 flex-col overflow-hidden rounded-lg bg-neutral-950 text-neutral-50"
+    class="carousel flex flex-col overflow-hidden bg-neutral-950 text-neutral-50"
+    :class="fullscreen ? 'h-full w-full' : 'mb-5 h-[min(72dvh,52rem)] min-h-72 rounded-lg'"
     @keydown="onKey"
   >
     <div v-if="photo" class="flex min-h-0 flex-1 items-center justify-center px-2 pt-2">
@@ -124,18 +141,27 @@ const CONTROL = 'rounded border border-neutral-400 px-3 py-1.5 hover:bg-white/15
             @change="setDelay"
           />
         </label>
-        <button v-if="fullscreenSupported" type="button" :class="CONTROL" @click="toggleFullscreen">
+        <button ref="fullscreenButton" type="button" :class="CONTROL" @click="toggleFullscreen">
           {{ fullscreen ? 'Exit full screen' : 'Full screen' }}
         </button>
       </div>
       <p v-if="fullscreenError" role="status">{{ fullscreenError }}</p>
     </div>
   </section>
+  </Teleport>
 </template>
 
 <style scoped>
-.carousel:fullscreen {
+.viewer-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #0a0a0a;
 }
 </style>

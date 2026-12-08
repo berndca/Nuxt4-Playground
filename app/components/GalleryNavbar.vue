@@ -20,7 +20,7 @@ const nextMode = computed(() => colorMode.value === 'dark' ? 'light' : 'dark')
 const themeLabel = computed(() => `Switch to ${nextMode.value} mode`)
 
 const GROUP_LABELS: Record<GroupBy, string> = {
-  none: 'No grouping', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
+  none: 'None', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
   author: 'Photographer', camera: 'Camera', continent: 'Continent', country: 'Country', region: 'Region', city: 'City',
 }
 
@@ -41,7 +41,8 @@ const sortOptions: { value: SortMode; label: string; short: string }[] = [
 const sortValue = computed(() => ui.albumId === null && ui.sort === 'album' ? 'date-asc' : ui.sort)
 const menuItems = computed<NavigationMenuItem[]>(() => [
   {
-    label: `View: ${viewOptions.find(option => option.value === props.view)?.short}`,
+    label: 'Views',
+    current: viewOptions.find(option => option.value === props.view)?.short ?? '',
     children: viewOptions.map(option => ({
       label: option.label, 'aria-pressed': option.value === props.view,
       class: option.value === props.view ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
@@ -49,11 +50,21 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
     })),
   },
   {
-    label: `Order: ${sortOptions.find(option => option.value === sortValue.value)?.short}`,
+    label: 'Sort',
+    current: sortOptions.find(option => option.value === sortValue.value)?.short ?? '',
     children: sortOptions.filter(option => option.value !== 'album' || ui.albumId !== null).map(option => ({
       label: option.label, 'aria-pressed': option.value === sortValue.value,
       class: option.value === sortValue.value ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
       onSelect: () => ui.setSort(option.value),
+    })),
+  },
+  {
+    label: 'Order by',
+    current: GROUP_LABELS[ui.groupBy],
+    children: GROUP_BYS.map(group => ({
+      label: GROUP_LABELS[group], 'aria-pressed': group === ui.groupBy,
+      class: group === ui.groupBy ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
+      onSelect: () => ui.setGroupBy(group),
     })),
   },
 ])
@@ -108,43 +119,47 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       </button>
     </div>
 
-    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:justify-end">
-      <label class="relative col-span-2 min-w-0 sm:min-w-40 sm:flex-1 lg:mr-auto lg:max-w-64">
-        <span class="sr-only">Search photos</span>
-        <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
-        <input
-          type="search"
-          placeholder="Search photos…"
-          :class="[FIELD, 'w-full py-1.5 pr-2 pl-8']"
-          :value="ui.text"
-          @input="ui.setText(inputValue($event))"
-        />
-      </label>
+    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:col-span-1 xl:col-start-2 xl:row-start-1">
+      <div class="col-span-2 flex min-w-0 justify-center sm:min-w-48 sm:flex-1 sm:px-3 xl:px-6">
+        <label class="relative w-full max-w-xl min-w-0">
+          <span class="sr-only">Search photos</span>
+          <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
+          <input
+            type="search"
+            placeholder="Search photos…"
+            :class="[FIELD, 'w-full py-1.5 pr-2 pl-8']"
+            :value="ui.text"
+            @input="ui.setText(inputValue($event))"
+          />
+        </label>
+      </div>
       <UNavigationMenu
-        aria-label="View and order"
+        aria-label="Views, sort, and order by"
         :items="menuItems"
         content-orientation="vertical"
         class="col-span-2 w-full sm:w-auto sm:shrink-0 [&>div:first-child]:w-full"
         :ui="{
-          list: 'w-full gap-2', item: 'flex-1 py-0 sm:min-w-36',
-          link: 'min-h-11 rounded-md border border-neutral-200 bg-neutral-50 text-neutral-900 md:min-h-9 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100',
-          viewport: 'left-0 w-full sm:left-0 sm:w-full rtl:right-0',
-          content: 'w-full', childLink: 'min-h-11 items-center md:min-h-9',
+          list: 'w-full gap-1',
+          item: 'flex-1 py-0 sm:flex-none',
+          link: 'min-h-11 rounded-md px-2.5 py-1 text-neutral-900 hover:bg-neutral-100 md:min-h-9 dark:text-neutral-100 dark:hover:bg-neutral-800',
+          viewport: 'left-0 w-full sm:left-0 sm:w-44 rtl:right-0',
+          content: 'w-full',
+          childLink: 'min-h-11 items-center md:min-h-9',
         }"
       >
+        <template #item-label="{ item }">
+          <span v-if="'current' in item" class="flex flex-col items-start leading-none">
+            <span class="text-[0.6875rem] font-normal text-neutral-500 dark:text-neutral-400">{{ item.label }}</span>
+            <span class="mt-0.5 text-sm font-medium">{{ item.current }}</span>
+          </span>
+          <span v-else>{{ item.label }}</span>
+        </template>
         <template #item-trailing>
           <AppIcon name="chevron-down" class="size-4 shrink-0 text-neutral-500" />
         </template>
       </UNavigationMenu>
-      <label class="relative min-w-0">
-        <span class="sr-only">Group by</span>
-        <select :class="[FIELD, 'w-full appearance-none py-1.5 pr-7 pl-2.5']" :value="ui.groupBy" @change="ui.setGroupBy(inputValue($event) as GroupBy)">
-          <option v-for="group in GROUP_BYS" :key="group" :value="group">{{ GROUP_LABELS[group] }}</option>
-        </select>
-        <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
-      </label>
       <label
-        class="min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300"
+        class="col-span-2 min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 sm:col-span-1 md:min-h-9 dark:text-neutral-300"
         :class="view === 'carousel' ? 'hidden lg:invisible lg:flex' : 'flex'"
       >
         Zoom

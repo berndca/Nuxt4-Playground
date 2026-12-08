@@ -2,14 +2,12 @@
 import { computed } from 'vue'
 import { useUiStore } from '../stores/ui'
 import type { LocationOption, PersonOption } from '../utils/facets'
-import { GROUP_BYS, type GroupBy } from '../utils/group'
 import type { SortMode } from '../utils/query'
 
 const props = defineProps<{
   locations: LocationOption[]
   people: PersonOption[]
   range: { min: string; max: string } | null
-  showZoom: boolean
   stacked?: boolean
 }>()
 
@@ -21,15 +19,8 @@ const field = computed(() => [
   props.stacked && 'min-h-11 w-full text-base',
 ])
 
-const GROUP_LABELS: Record<GroupBy, string> = {
-  none: 'No grouping', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
-  author: 'Photographer', camera: 'Camera', continent: 'Continent', country: 'Country', region: 'Region', city: 'City',
-}
-
 const inputValue = (e: Event) => (e.target as HTMLInputElement | HTMLSelectElement).value
-const onGroup = (e: Event) => ui.setGroupBy(inputValue(e) as GroupBy)
 const onSort = (e: Event) => ui.setSort(inputValue(e) as SortMode)
-const onZoom = (e: Event) => ui.updatePrefs({ tileZoom: Number(inputValue(e)) })
 const onDateFrom = (e: Event) => ui.setFilters({ dateFrom: inputValue(e) || undefined })
 const onDateTo = (e: Event) => ui.setFilters({ dateTo: inputValue(e) || undefined })
 function onLocation(e: Event) {
@@ -43,23 +34,13 @@ function togglePerson(id: number) {
 </script>
 
 <template>
-  <label :class="label">
-    Group by
-    <select :class="field" :value="ui.groupBy" @change="onGroup">
-      <option v-for="g in GROUP_BYS" :key="g" :value="g">{{ GROUP_LABELS[g] }}</option>
-    </select>
-  </label>
-  <label :class="label">
+  <label :class="[label, stacked && 'col-span-2']">
     Sort
     <select :class="field" :value="sortValue" @change="onSort">
       <option v-if="ui.albumId !== null" value="album">Album order</option>
       <option value="date-asc">Oldest first</option>
       <option value="date-desc">Newest first</option>
     </select>
-  </label>
-  <label v-if="showZoom" :class="[label, stacked && 'col-span-2']">
-    Zoom
-    <input type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="onZoom" />
   </label>
   <label :class="label">
     From

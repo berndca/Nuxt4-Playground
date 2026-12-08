@@ -1,0 +1,117 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useUiStore } from '../stores/ui'
+import { GROUP_BYS, type GroupBy } from '../utils/group'
+
+defineProps<{
+  view: 'grid' | 'masonry' | 'carousel'
+  filtersOpen: boolean
+  filterCount: number
+  detailsOpen: boolean
+}>()
+
+defineEmits<{ toggleFilters: []; toggleDetails: [] }>()
+
+const ui = useUiStore()
+const colorMode = useColorMode()
+const nextMode = computed(() => colorMode.value === 'dark' ? 'light' : 'dark')
+const themeLabel = computed(() => `Switch to ${nextMode.value} mode`)
+
+const GROUP_LABELS: Record<GroupBy, string> = {
+  none: 'No grouping', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
+  author: 'Photographer', camera: 'Camera', continent: 'Continent', country: 'Country', region: 'Region', city: 'City',
+}
+
+const FIELD = 'min-h-11 min-w-0 rounded-md border border-neutral-200 bg-neutral-50 text-base text-neutral-900 focus-visible:outline-2 focus-visible:outline-primary md:min-h-9 md:text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100'
+const ICON_BUTTON = 'relative inline-grid size-11 shrink-0 place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-blue-50 aria-expanded:text-blue-700 md:size-9 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:aria-expanded:bg-blue-950 dark:aria-expanded:text-blue-200'
+
+const inputValue = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value
+function setView(event: Event) {
+  const value = inputValue(event)
+  if (value === 'grid' || value === 'masonry' || value === 'carousel') ui.setView(value)
+}
+</script>
+
+<template>
+  <nav
+    aria-label="Gallery navigation"
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-neutral-200 px-3 py-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-4 dark:border-neutral-800"
+  >
+    <button
+      type="button"
+      class="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-left font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-primary"
+      @click="ui.setAlbum(null)"
+    >
+      <span aria-hidden="true" class="size-7 shrink-0 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700" />
+      <span class="truncate">Bernd's Gallery</span>
+    </button>
+
+    <div class="col-start-2 row-start-1 flex items-center gap-0.5 lg:col-start-3">
+      <button
+        type="button"
+        :class="ICON_BUTTON"
+        :aria-label="filterCount ? `Filters, ${filterCount} active` : 'Filters'"
+        :aria-expanded="filtersOpen"
+        title="Filters"
+        @click="$emit('toggleFilters')"
+      >
+        <AppIcon name="sliders-horizontal" class="size-5" />
+        <span v-if="filterCount" aria-hidden="true" class="absolute top-1 right-0.5 rounded-full bg-primary px-1 text-[0.625rem] text-white">{{ filterCount }}</span>
+      </button>
+      <button
+        v-if="view !== 'carousel'"
+        type="button"
+        :class="ICON_BUTTON"
+        aria-label="Details"
+        :aria-expanded="detailsOpen"
+        title="Details"
+        @click="$emit('toggleDetails')"
+      >
+        <AppIcon name="panel-right" class="size-5" />
+      </button>
+      <button
+        type="button"
+        :class="ICON_BUTTON"
+        :aria-label="themeLabel"
+        :title="themeLabel"
+        @click="colorMode.preference = nextMode"
+      >
+        <AppIcon :name="nextMode === 'dark' ? 'moon' : 'sun'" class="size-5" />
+      </button>
+    </div>
+
+    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end">
+      <label class="relative min-w-0">
+        <span class="sr-only">View</span>
+        <select :class="[FIELD, 'w-full appearance-none py-1.5 pr-7 pl-2.5']" :value="view" @change="setView">
+          <option value="grid">Square grid</option>
+          <option value="masonry">Masonry</option>
+          <option value="carousel">Carousel</option>
+        </select>
+        <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
+      </label>
+      <label class="relative min-w-0">
+        <span class="sr-only">Group by</span>
+        <select :class="[FIELD, 'w-full appearance-none py-1.5 pr-7 pl-2.5']" :value="ui.groupBy" @change="ui.setGroupBy(inputValue($event) as GroupBy)">
+          <option v-for="group in GROUP_BYS" :key="group" :value="group">{{ GROUP_LABELS[group] }}</option>
+        </select>
+        <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
+      </label>
+      <label class="relative min-w-0 sm:flex-1 lg:max-w-64" :class="{ 'col-span-2': view === 'carousel' }">
+        <span class="sr-only">Search photos</span>
+        <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
+        <input
+          type="search"
+          placeholder="Search photos…"
+          :class="[FIELD, 'w-full py-1.5 pr-2 pl-8']"
+          :value="ui.text"
+          @input="ui.setText(inputValue($event))"
+        />
+      </label>
+      <label v-if="view !== 'carousel'" class="flex min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300">
+        Zoom
+        <input class="min-w-0 sm:w-20" type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="ui.updatePrefs({ tileZoom: Number(inputValue($event)) })" />
+      </label>
+    </div>
+  </nav>
+</template>

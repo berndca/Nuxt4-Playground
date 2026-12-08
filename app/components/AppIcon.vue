@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   Monitor,
   Moon,
+  PanelRight,
   Search,
   SlidersHorizontal,
   Star,
@@ -39,6 +40,7 @@ const props = defineProps<{
     | 'loader'
     | 'monitor'
     | 'moon'
+    | 'panel-right'
     | 'search'
     | 'sliders-horizontal'
     | 'star'
@@ -61,6 +63,7 @@ const icons: Record<typeof props.name, Component> = {
   loader: LoaderCircle,
   monitor: Monitor,
   moon: Moon,
+  'panel-right': PanelRight,
   search: Search,
   'sliders-horizontal': SlidersHorizontal,
   star: Star,

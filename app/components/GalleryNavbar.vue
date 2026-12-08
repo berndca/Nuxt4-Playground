@@ -62,7 +62,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
 <template>
   <nav
     aria-label="Gallery navigation"
-    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-neutral-200 px-3 py-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-4 dark:border-neutral-800"
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-neutral-200 px-3 py-2 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-x-4 dark:border-neutral-800"
   >
     <button
       type="button"
@@ -73,7 +73,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       <span class="truncate">Bernd's Gallery</span>
     </button>
 
-    <div class="col-start-2 row-start-1 flex items-center gap-0.5 lg:col-start-3">
+    <div class="col-start-2 row-start-1 flex items-center gap-0.5 xl:col-start-3">
       <button
         type="button"
         :class="ICON_BUTTON"
@@ -108,7 +108,18 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       </button>
     </div>
 
-    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end">
+    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:justify-end">
+      <label class="relative col-span-2 min-w-0 sm:min-w-40 sm:flex-1 lg:mr-auto lg:max-w-64">
+        <span class="sr-only">Search photos</span>
+        <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
+        <input
+          type="search"
+          placeholder="Search photos…"
+          :class="[FIELD, 'w-full py-1.5 pr-2 pl-8']"
+          :value="ui.text"
+          @input="ui.setText(inputValue($event))"
+        />
+      </label>
       <UNavigationMenu
         aria-label="View and order"
         :items="menuItems"
@@ -131,17 +142,6 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
           <option v-for="group in GROUP_BYS" :key="group" :value="group">{{ GROUP_LABELS[group] }}</option>
         </select>
         <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
-      </label>
-      <label class="relative min-w-0 sm:flex-1 lg:max-w-64">
-        <span class="sr-only">Search photos</span>
-        <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
-        <input
-          type="search"
-          placeholder="Search photos…"
-          :class="[FIELD, 'w-full py-1.5 pr-2 pl-8']"
-          :value="ui.text"
-          @input="ui.setText(inputValue($event))"
-        />
       </label>
       <label
         class="min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300"

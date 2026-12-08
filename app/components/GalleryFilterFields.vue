@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useUiStore } from '../stores/ui'
 import type { LocationOption, PersonOption } from '../utils/facets'
-import type { SortMode } from '../utils/query'
 
 const props = defineProps<{
   locations: LocationOption[]
@@ -12,7 +11,6 @@ const props = defineProps<{
 }>()
 
 const ui = useUiStore()
-const sortValue = computed(() => (ui.albumId === null && ui.sort === 'album' ? 'date-asc' : ui.sort))
 const label = computed(() => props.stacked ? 'flex min-w-0 flex-col gap-1' : 'flex min-w-0 items-center gap-1.5')
 const field = computed(() => [
   'min-w-0 rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-900',
@@ -20,7 +18,6 @@ const field = computed(() => [
 ])
 
 const inputValue = (e: Event) => (e.target as HTMLInputElement | HTMLSelectElement).value
-const onSort = (e: Event) => ui.setSort(inputValue(e) as SortMode)
 const onDateFrom = (e: Event) => ui.setFilters({ dateFrom: inputValue(e) || undefined })
 const onDateTo = (e: Event) => ui.setFilters({ dateTo: inputValue(e) || undefined })
 function onLocation(e: Event) {
@@ -34,14 +31,6 @@ function togglePerson(id: number) {
 </script>
 
 <template>
-  <label :class="[label, stacked && 'col-span-2']">
-    Sort
-    <select :class="field" :value="sortValue" @change="onSort">
-      <option v-if="ui.albumId !== null" value="album">Album order</option>
-      <option value="date-asc">Oldest first</option>
-      <option value="date-desc">Newest first</option>
-    </select>
-  </label>
   <label :class="label">
     From
     <input type="date" :class="field" :min="range?.min" :max="range?.max" :value="ui.filters.dateFrom ?? ''" @change="onDateFrom" />

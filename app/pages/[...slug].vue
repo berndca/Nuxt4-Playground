@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import type { NavigationMenuItem } from '@nuxt/ui'
 import { useMediaQuery } from '@vueuse/core'
 import { dateRange, locationOptions, personOptions } from '../utils/facets'
 import { formatCreated, formatGroupTitle } from '../utils/format'
@@ -78,10 +77,6 @@ function clearAll() {
 
 // ---- album navigation --------------------------------------------------------
 const crumbs = computed(() => (gallery.value && ui.albumId ? albumPath(gallery.value, ui.albumId) : []))
-const albumMenu = computed<NavigationMenuItem[]>(() => [
-  { label: 'All Photos', active: ui.albumId === null, onSelect: () => ui.setAlbum(null) },
-  ...crumbs.value.map(a => ({ label: a.title, active: a.id === ui.albumId, onSelect: () => ui.setAlbum(a.id) })),
-])
 const albumMissing = computed(() => !!gallery.value && ui.albumId !== null && !gallery.value.albums.has(ui.albumId))
 
 /** Sub-albums of the current album, or the top-level albums at the root. */
@@ -161,12 +156,17 @@ const detail = computed(() => {
         @toggle-details="toggleDetails"
       />
       <div class="flex items-center gap-2 px-3 py-1.5">
-        <UNavigationMenu
-          aria-label="Album path"
-          :items="albumMenu"
-          class="min-w-0 flex-1 overflow-x-auto"
-          :ui="{ list: 'w-max', link: 'min-h-11 whitespace-nowrap md:min-h-9' }"
-        />
+        <nav class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm whitespace-nowrap" aria-label="Album path">
+          <button type="button" :class="[BUTTON, ui.albumId === null ? 'font-semibold' : '']" :aria-current="ui.albumId === null ? 'page' : undefined" @click="ui.setAlbum(null)">
+            All Photos
+          </button>
+          <template v-for="a in crumbs" :key="a.id">
+            <span class="text-neutral-500" aria-hidden="true">›</span>
+            <button type="button" :class="[BUTTON, a.id === ui.albumId ? 'font-semibold' : '']" :aria-current="a.id === ui.albumId ? 'page' : undefined" @click="ui.setAlbum(a.id)">
+              {{ a.title }}
+            </button>
+          </template>
+        </nav>
         <span class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">{{ result.photos.length }} of {{ result.scopeCount }}</span>
       </div>
       <section

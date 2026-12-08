@@ -38,6 +38,10 @@ describe('url state: serialize', () => {
 describe('url state: round trip', () => {
   it('a full state survives', () => expect(round(full)).toEqual(full))
   it('the default state survives', () => expect(round(defaultState())).toEqual(defaultState()))
+  it('restores a shared masonry view with its selection and filters', () => {
+    const state = { ...full, view: 'masonry' } as const
+    expect(round(state)).toEqual(state)
+  })
   it('search text with &, = and non-ASCII survives', () => {
     const s = { ...defaultState(), text: 'Müller & Söhne=1 #x' }
     expect(round(s).text).toBe('Müller & Söhne=1 #x')

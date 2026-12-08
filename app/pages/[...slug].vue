@@ -7,6 +7,7 @@ import { imageUrl, previewVariant, tileVariant } from '../utils/images'
 import { stepPhotoId } from '../utils/nav'
 import { albumPath, locationLabel, type PhotoRec } from '../utils/normalize'
 import type { SortMode } from '../utils/query'
+import type { ViewMode } from '../utils/urlState'
 import { useGallery } from '../composables/useGallery'
 import { useManifest } from '../composables/useManifest'
 import { useUiStore } from '../stores/ui'
@@ -40,8 +41,11 @@ const locations = computed(() => (gallery.value ? locationOptions(gallery.value)
 const people = computed(() => (gallery.value ? personOptions(gallery.value) : []))
 const range = computed(() => (gallery.value ? dateRange(gallery.value) : null))
 const filtersOrSearchActive = computed(() => ui.hasActiveFilters || ui.text.trim() !== '')
+const view = computed(() => ui.view === 'carousel' || ui.view === 'masonry' ? ui.view : 'grid')
+const carouselPhotos = computed(() => result.value.groups.flatMap(group => group.photos))
 
 const onSearch = (e: Event) => ui.setText((e.target as HTMLInputElement).value)
+const onView = (e: Event) => ui.setView((e.target as HTMLSelectElement).value as ViewMode)
 const onGroup = (e: Event) => ui.setGroupBy((e.target as HTMLSelectElement).value as GroupBy)
 const onSort = (e: Event) => ui.setSort((e.target as HTMLSelectElement).value as SortMode)
 const onZoom = (e: Event) => ui.updatePrefs({ tileZoom: Number((e.target as HTMLInputElement).value) })
@@ -78,9 +82,10 @@ const childAlbums = computed(() => {
 })
 
 // ---- grid ---------------------------------------------------------------------
-const gridStyle = computed(() => ({
-  gridTemplateColumns: `repeat(auto-fill, minmax(${TILE_MIN_PX[ui.tileZoom - 1] ?? 150}px, 1fr))`,
-}))
+const tileWidth = computed(() => `${TILE_MIN_PX[ui.tileZoom - 1] ?? 150}px`)
+const gridStyle = computed(() => view.value === 'masonry'
+  ? { columnWidth: tileWidth.value }
+  : { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${tileWidth.value}), 1fr))` })
 
 function thumb(p: PhotoRec): string {
   const images = gallery.value?.manifest.images
@@ -93,6 +98,7 @@ function focalPosition(p: PhotoRec): string {
 
 /** Left/right arrows move the selection. Only attached to the grid, so typing in inputs is unaffected. */
 function onGridKey(e: KeyboardEvent) {
+  if (view.value === 'carousel') return
   const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
   if (delta === 0) return
   e.preventDefault()
@@ -100,9 +106,9 @@ function onGridKey(e: KeyboardEvent) {
   if (id) ui.selectPhoto(id)
 }
 watch(
-  () => ui.photoId,
-  async id => {
-    if (!id) return
+  [() => ui.photoId, view],
+  async ([id, mode]) => {
+    if (!id || mode === 'carousel') return
     await nextTick()
     document.getElementById(`tile-${id}`)?.scrollIntoView({ block: 'nearest' })
   },
@@ -154,6 +160,14 @@ const detail = computed(() => {
 
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pb-2 text-sm">
         <label class="flex items-center gap-1.5">
+          View
+          <select :class="FIELD" :value="view" @change="onView">
+            <option value="grid">Square grid</option>
+            <option value="masonry">Masonry</option>
+            <option value="carousel">Carousel</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-1.5">
           Group by
           <select :class="FIELD" :value="ui.groupBy" @change="onGroup">
             <option v-for="g in GROUP_BYS" :key="g" :value="g">{{ GROUP_LABELS[g] }}</option>
@@ -167,7 +181,7 @@ const detail = computed(() => {
             <option value="date-desc">Newest first</option>
           </select>
         </label>
-        <label class="flex items-center gap-1.5">
+        <label v-if="view !== 'carousel'" class="flex items-center gap-1.5">
           Zoom
           <input type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="onZoom" />
         </label>
@@ -190,7 +204,7 @@ const detail = computed(() => {
         </label>
         <button v-if="filtersOrSearchActive" type="button" :class="[BUTTON, 'underline']" @click="clearAll">Clear filters</button>
         <span class="ml-auto text-neutral-500">{{ result.photos.length }} of {{ result.scopeCount }}</span>
-        <button type="button" :class="[BUTTON, 'border border-neutral-300 dark:border-neutral-700']" :aria-pressed="ui.sidebarOpen" @click="ui.toggleSidebar()">
+        <button v-if="view !== 'carousel'" type="button" :class="[BUTTON, 'border border-neutral-300 dark:border-neutral-700']" :aria-pressed="ui.sidebarOpen" @click="ui.toggleSidebar()">
           Details
         </button>
       </div>
@@ -220,7 +234,7 @@ const detail = computed(() => {
     </div>
 
     <main v-else-if="gallery" class="flex min-h-0 flex-1">
-      <section class="min-w-0 flex-1 overflow-y-auto p-3 outline-none" tabindex="0" aria-label="Photos" @keydown="onGridKey">
+      <section class="min-w-0 flex-1 overflow-y-auto p-3 outline-none" :tabindex="view === 'carousel' ? undefined : 0" aria-label="Photos" @keydown="onGridKey">
         <div v-if="albumMissing" class="grid h-full place-items-center text-center">
           <div>
             <p class="mb-3">This album does not exist, or you do not have access to it.</p>
@@ -231,6 +245,13 @@ const detail = computed(() => {
         </div>
 
         <template v-else>
+          <GalleryCarousel
+            v-if="view === 'carousel' && carouselPhotos.length"
+            :photos="carouselPhotos"
+            :images="gallery.manifest.images"
+            class="mb-5"
+          />
+
           <div v-if="childAlbums.length" class="mb-5 flex flex-wrap gap-3">
             <button
               v-for="a in childAlbums"
@@ -255,7 +276,7 @@ const detail = computed(() => {
             </div>
           </div>
 
-          <div v-for="group in result.groups" :key="group.key" class="mb-6">
+          <div v-for="group in view === 'carousel' ? [] : result.groups" :key="group.key" class="mb-6">
             <h2
               v-if="ui.groupBy !== 'none'"
               class="sticky top-0 z-10 bg-white/90 py-1 text-sm font-semibold backdrop-blur dark:bg-neutral-950/90"
@@ -263,7 +284,7 @@ const detail = computed(() => {
               {{ formatGroupTitle(ui.groupBy, group) }}
               <span class="font-normal text-neutral-500">{{ group.photos.length }}</span>
             </h2>
-            <div class="grid gap-1.5" :style="gridStyle">
+            <div class="gap-1.5" :class="{ grid: view === 'grid' }" :style="gridStyle">
               <button
                 v-for="p in group.photos"
                 :id="`tile-${p.id}`"
@@ -271,7 +292,11 @@ const detail = computed(() => {
                 type="button"
                 :aria-pressed="p.id === ui.photoId"
                 :aria-label="p.caption || 'Photo'"
-                :class="['aspect-square overflow-hidden rounded bg-neutral-200 outline-offset-2 dark:bg-neutral-800', p.id === ui.photoId ? 'ring-2 ring-blue-500' : '']"
+                :class="[
+                  'overflow-hidden rounded bg-neutral-200 outline-offset-2 dark:bg-neutral-800',
+                  view === 'masonry' ? 'mb-1.5 block w-full break-inside-avoid' : 'aspect-square',
+                  p.id === ui.photoId ? 'ring-2 ring-blue-500' : '',
+                ]"
                 @click="ui.selectPhoto(p.id)"
               >
                 <img
@@ -281,8 +306,8 @@ const detail = computed(() => {
                   :height="p.h"
                   loading="lazy"
                   decoding="async"
-                  class="size-full object-cover"
-                  :style="{ objectPosition: focalPosition(p) }"
+                  :class="view === 'masonry' ? 'block h-auto w-full' : 'size-full object-cover'"
+                  :style="view === 'grid' ? { objectPosition: focalPosition(p) } : undefined"
                 />
               </button>
             </div>
@@ -291,7 +316,7 @@ const detail = computed(() => {
       </section>
 
       <aside
-        v-if="ui.sidebarOpen"
+        v-if="view !== 'carousel' && ui.sidebarOpen"
         class="hidden w-80 shrink-0 overflow-y-auto border-l border-neutral-200 p-3 md:block dark:border-neutral-800"
         aria-label="Photo details"
       >

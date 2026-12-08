@@ -1,0 +1,13 @@
+.next
+node_modules
+playwright-report
+test-results
+pnpm-lock.yaml
+
+# Newline-delimited seed data, not valid single-expression JSON
+server/lib/db/authors.json
+server/lib/db/books.json
+server/lib/db/migrations
+
+# Vendored agent skills, kept byte-identical to upstream
+.agents

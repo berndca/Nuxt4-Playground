@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gallery-frontend",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // "assets": {
+  //   "directory": "./.output/public",
+  //   "binding": "ASSETS"
+  // },
+  // "routes": [
+  //   {
+  //     "pattern": "https://photos.berndmeyer.com",
+  //     "custom_domain": true
+  //   }
+  // ],
+  "workers_dev": true,
+  "r2_buckets": [
+    {
+      "binding": "PRIVATE_BUCKET",
+      "bucket_name": "main-private",
+      "remote": true
+    }
+  ]
+}

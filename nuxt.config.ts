@@ -1,5 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
-
 const isPublicBuild = process.env.NUXT_PUBLIC_IS_PRIVATE === 'false'
 
 export default defineNuxtConfig({
@@ -23,8 +21,8 @@ export default defineNuxtConfig({
     domains: ['images.gr-assets.com', 's.gr-assets.com'],
     quality: 82,
   },
-  modules: isPublicBuild ? ['@nuxt/image', '@nuxtjs/color-mode', '@nuxt/eslint', '@pinia/nuxt', '@vueuse/nuxt'] : 
-      ['nitro-cloudflare-dev', '@nuxt/image', '@nuxtjs/color-mode', '@nuxt/eslint', '@pinia/nuxt', '@vueuse/nuxt'],
+  modules: isPublicBuild ? ['@nuxt/ui', '@nuxt/image', '@nuxtjs/color-mode', '@nuxt/eslint', '@pinia/nuxt', '@vueuse/nuxt'] :
+      ['nitro-cloudflare-dev', '@nuxt/ui', '@nuxt/image', '@nuxtjs/color-mode', '@nuxt/eslint', '@pinia/nuxt', '@vueuse/nuxt'],
   runtimeConfig: { public: { 
     isPrivate: true,
     baseUrl: 'https://pub-79a214f2d3e8456ca7760f61da9e18ae.r2.dev/manifests',
@@ -33,7 +31,5 @@ export default defineNuxtConfig({
     manifestUrl: isPublicBuild ? 'https://pub-79a214f2d3e8456ca7760f61da9e18ae.r2.dev/manifests/public.json' : '/api/manifest'
    } 
   },
-  vite: {
-    plugins: [tailwindcss()],
-  },
+  ui: { fonts: false },
 });

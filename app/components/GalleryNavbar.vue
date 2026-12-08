@@ -42,7 +42,7 @@ function setView(event: Event) {
       class="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-left font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-primary"
       @click="ui.setAlbum(null)"
     >
-      <span aria-hidden="true" class="size-7 shrink-0 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700" />
+      <img src="/logo.svg" alt="" class="size-9 shrink-0" />
       <span class="truncate">Bernd's Gallery</span>
     </button>
 

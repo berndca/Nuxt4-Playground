@@ -259,7 +259,6 @@ const detail = computed(() => {
             v-if="view === 'carousel' && carouselPhotos.length"
             :photos="carouselPhotos"
             :images="gallery.manifest.images"
-            class="mb-5"
           />
 
           <div v-if="childAlbums.length" class="mb-5 flex flex-wrap gap-3">

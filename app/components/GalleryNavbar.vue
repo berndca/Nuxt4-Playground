@@ -96,6 +96,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       >
         <AppIcon name="panel-right" class="size-5" />
       </button>
+      <span v-else aria-hidden="true" class="hidden size-9 shrink-0 lg:block" />
       <button
         type="button"
         :class="ICON_BUTTON"
@@ -142,7 +143,10 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
           @input="ui.setText(inputValue($event))"
         />
       </label>
-      <label v-if="view !== 'carousel'" class="flex min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300">
+      <label
+        class="min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300"
+        :class="view === 'carousel' ? 'hidden lg:invisible lg:flex' : 'flex'"
+      >
         Zoom
         <input class="min-w-0 sm:w-20" type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="ui.updatePrefs({ tileZoom: Number(inputValue($event)) })" />
       </label>

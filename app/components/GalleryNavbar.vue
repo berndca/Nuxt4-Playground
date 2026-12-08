@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { NavigationMenuItem } from '@nuxt/ui'
+import type { SortMode } from '../utils/query'
 import { useUiStore } from '../stores/ui'
 import { GROUP_BYS, type GroupBy } from '../utils/group'
 
-defineProps<{
+const props = defineProps<{
   view: 'grid' | 'masonry' | 'carousel'
   filtersOpen: boolean
   filterCount: number
@@ -26,27 +28,52 @@ const FIELD = 'min-h-11 min-w-0 rounded-md border border-neutral-200 bg-neutral-
 const ICON_BUTTON = 'relative inline-grid size-11 shrink-0 place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-blue-50 aria-expanded:text-blue-700 md:size-9 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:aria-expanded:bg-blue-950 dark:aria-expanded:text-blue-200'
 
 const inputValue = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value
-function setView(event: Event) {
-  const value = inputValue(event)
-  if (value === 'grid' || value === 'masonry' || value === 'carousel') ui.setView(value)
-}
+const viewOptions = [
+  { value: 'grid', label: 'Square grid', short: 'Grid' },
+  { value: 'masonry', label: 'Masonry', short: 'Masonry' },
+  { value: 'carousel', label: 'Carousel', short: 'Carousel' },
+] as const
+const sortOptions: { value: SortMode; label: string; short: string }[] = [
+  { value: 'album', label: 'Album order', short: 'Album' },
+  { value: 'date-asc', label: 'Oldest first', short: 'Oldest' },
+  { value: 'date-desc', label: 'Newest first', short: 'Newest' },
+]
+const sortValue = computed(() => ui.albumId === null && ui.sort === 'album' ? 'date-asc' : ui.sort)
+const menuItems = computed<NavigationMenuItem[]>(() => [
+  {
+    label: `View: ${viewOptions.find(option => option.value === props.view)?.short}`,
+    children: viewOptions.map(option => ({
+      label: option.label, 'aria-pressed': option.value === props.view,
+      class: option.value === props.view ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
+      onSelect: () => ui.setView(option.value),
+    })),
+  },
+  {
+    label: `Order: ${sortOptions.find(option => option.value === sortValue.value)?.short}`,
+    children: sortOptions.filter(option => option.value !== 'album' || ui.albumId !== null).map(option => ({
+      label: option.label, 'aria-pressed': option.value === sortValue.value,
+      class: option.value === sortValue.value ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
+      onSelect: () => ui.setSort(option.value),
+    })),
+  },
+])
 </script>
 
 <template>
   <nav
     aria-label="Gallery navigation"
-    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-neutral-200 px-3 py-2 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-4 dark:border-neutral-800"
+    class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-neutral-200 px-3 py-2 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-x-4 dark:border-neutral-800"
   >
     <button
       type="button"
       class="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-left font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-primary"
       @click="ui.setAlbum(null)"
     >
-      <span aria-hidden="true" class="size-7 shrink-0 rounded-md border border-dashed border-neutral-300 dark:border-neutral-700" />
+      <img src="/logo.svg" alt="" class="size-9 shrink-0" />
       <span class="truncate">Bernd's Gallery</span>
     </button>
 
-    <div class="col-start-2 row-start-1 flex items-center gap-0.5 lg:col-start-3">
+    <div class="col-start-2 row-start-1 flex items-center gap-0.5 xl:col-start-3">
       <button
         type="button"
         :class="ICON_BUTTON"
@@ -69,6 +96,7 @@ function setView(event: Event) {
       >
         <AppIcon name="panel-right" class="size-5" />
       </button>
+      <span v-else aria-hidden="true" class="hidden size-9 shrink-0 lg:block" />
       <button
         type="button"
         :class="ICON_BUTTON"
@@ -80,24 +108,8 @@ function setView(event: Event) {
       </button>
     </div>
 
-    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-end">
-      <label class="relative min-w-0">
-        <span class="sr-only">View</span>
-        <select :class="[FIELD, 'w-full appearance-none py-1.5 pr-7 pl-2.5']" :value="view" @change="setView">
-          <option value="grid">Square grid</option>
-          <option value="masonry">Masonry</option>
-          <option value="carousel">Carousel</option>
-        </select>
-        <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
-      </label>
-      <label class="relative min-w-0">
-        <span class="sr-only">Group by</span>
-        <select :class="[FIELD, 'w-full appearance-none py-1.5 pr-7 pl-2.5']" :value="ui.groupBy" @change="ui.setGroupBy(inputValue($event) as GroupBy)">
-          <option v-for="group in GROUP_BYS" :key="group" :value="group">{{ GROUP_LABELS[group] }}</option>
-        </select>
-        <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
-      </label>
-      <label class="relative min-w-0 sm:flex-1 lg:max-w-64" :class="{ 'col-span-2': view === 'carousel' }">
+    <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:justify-end">
+      <label class="relative col-span-2 min-w-0 sm:min-w-40 sm:flex-1 lg:mr-auto lg:max-w-64">
         <span class="sr-only">Search photos</span>
         <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
         <input
@@ -108,7 +120,33 @@ function setView(event: Event) {
           @input="ui.setText(inputValue($event))"
         />
       </label>
-      <label v-if="view !== 'carousel'" class="flex min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300">
+      <UNavigationMenu
+        aria-label="View and order"
+        :items="menuItems"
+        content-orientation="vertical"
+        class="col-span-2 w-full sm:w-auto sm:shrink-0 [&>div:first-child]:w-full"
+        :ui="{
+          list: 'w-full gap-2', item: 'flex-1 py-0 sm:min-w-36',
+          link: 'min-h-11 rounded-md border border-neutral-200 bg-neutral-50 text-neutral-900 md:min-h-9 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100',
+          viewport: 'left-0 w-full sm:left-0 sm:w-full rtl:right-0',
+          content: 'w-full', childLink: 'min-h-11 items-center md:min-h-9',
+        }"
+      >
+        <template #item-trailing>
+          <AppIcon name="chevron-down" class="size-4 shrink-0 text-neutral-500" />
+        </template>
+      </UNavigationMenu>
+      <label class="relative min-w-0">
+        <span class="sr-only">Group by</span>
+        <select :class="[FIELD, 'w-full appearance-none py-1.5 pr-7 pl-2.5']" :value="ui.groupBy" @change="ui.setGroupBy(inputValue($event) as GroupBy)">
+          <option v-for="group in GROUP_BYS" :key="group" :value="group">{{ GROUP_LABELS[group] }}</option>
+        </select>
+        <AppIcon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-neutral-500" />
+      </label>
+      <label
+        class="min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 md:min-h-9 dark:text-neutral-300"
+        :class="view === 'carousel' ? 'hidden lg:invisible lg:flex' : 'flex'"
+      >
         Zoom
         <input class="min-w-0 sm:w-20" type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="ui.updatePrefs({ tileZoom: Number(inputValue($event)) })" />
       </label>

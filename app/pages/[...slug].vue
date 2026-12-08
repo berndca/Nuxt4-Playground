@@ -146,7 +146,7 @@ const detail = computed(() => {
 
 <template>
   <div class="flex h-dvh flex-col bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
-    <header class="border-b border-neutral-200 dark:border-neutral-800">
+    <header class="sticky top-0 z-30 shrink-0 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
       <GalleryNavbar
         :view="view"
         :filters-open="filtersOpen"

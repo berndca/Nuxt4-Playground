@@ -2,6 +2,7 @@
 @import '@fontsource-variable/geist-mono';
 @import 'vue-sonner/style.css';
 @import 'tailwindcss';
+@import '@nuxt/ui';
 
 @theme {
   --color-gray: #a1a1aa;

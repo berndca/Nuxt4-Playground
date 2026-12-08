@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
 import { dateRange, locationOptions, personOptions } from '../utils/facets'
 import { formatCreated, formatGroupTitle } from '../utils/format'
-import { GROUP_BYS, type GroupBy } from '../utils/group'
 import { imageUrl, previewVariant, tileVariant } from '../utils/images'
 import { stepPhotoId } from '../utils/nav'
 import { albumPath, locationLabel, type PhotoRec } from '../utils/normalize'
-import type { SortMode } from '../utils/query'
 import type { ViewMode } from '../utils/urlState'
 import { useGallery } from '../composables/useGallery'
 import { useManifest } from '../composables/useManifest'
@@ -25,40 +24,41 @@ const { gallery, result } = useGallery(manifest, () => ui.query)
 const loading = computed(() => !manifest.value && !error.value)
 
 // ---- labels and shared classes -------------------------------------------
-const GROUP_LABELS: Record<GroupBy, string> = {
-  none: 'No grouping', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
-  author: 'Photographer', camera: 'Camera', continent: 'Continent', country: 'Country', region: 'Region', city: 'City',
-}
 // Repeated utility strings live here so the template stays readable. Extract components when this grows.
 const FIELD = 'rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-900'
 const BUTTON = 'rounded px-1.5 py-0.5 hover:bg-neutral-100 dark:hover:bg-neutral-800'
-const CHIP = 'rounded-full border px-2.5 py-0.5 text-xs'
 const TILE_MIN_PX = [80, 110, 150, 200, 260, 340] as const // minimum tile width per zoom step 1..6
 
 // ---- header controls -------------------------------------------------------
-const sortValue = computed(() => (ui.albumId === null && ui.sort === 'album' ? 'date-asc' : ui.sort))
 const locations = computed(() => (gallery.value ? locationOptions(gallery.value) : []))
 const people = computed(() => (gallery.value ? personOptions(gallery.value) : []))
 const range = computed(() => (gallery.value ? dateRange(gallery.value) : null))
 const filtersOrSearchActive = computed(() => ui.hasActiveFilters || ui.text.trim() !== '')
+const filterCount = computed(() => {
+  const { dateFrom, dateTo, locations, people } = ui.filters
+  return Number(!!(dateFrom || dateTo)) + Number(!!locations?.length) + Number(!!people?.length)
+})
+const filtersDrawer = ref<HTMLDialogElement>()
+const filtersOpen = ref(false)
+const isWide = useMediaQuery('(min-width: 48rem)') // Tailwind md
+
+function openFilters() {
+  const drawer = filtersDrawer.value
+  if (!drawer || drawer.open || isWide.value) return
+  drawer.showModal()
+  filtersOpen.value = true
+}
+function closeFilters() {
+  filtersDrawer.value?.close()
+  filtersOpen.value = false
+}
+watch(isWide, wide => { if (wide && filtersDrawer.value?.open) closeFilters() })
+
 const view = computed(() => ui.view === 'carousel' || ui.view === 'masonry' ? ui.view : 'grid')
 const carouselPhotos = computed(() => result.value.groups.flatMap(group => group.photos))
 
 const onSearch = (e: Event) => ui.setText((e.target as HTMLInputElement).value)
 const onView = (e: Event) => ui.setView((e.target as HTMLSelectElement).value as ViewMode)
-const onGroup = (e: Event) => ui.setGroupBy((e.target as HTMLSelectElement).value as GroupBy)
-const onSort = (e: Event) => ui.setSort((e.target as HTMLSelectElement).value as SortMode)
-const onZoom = (e: Event) => ui.updatePrefs({ tileZoom: Number((e.target as HTMLInputElement).value) })
-const onDateFrom = (e: Event) => ui.setFilters({ dateFrom: (e.target as HTMLInputElement).value || undefined })
-const onDateTo = (e: Event) => ui.setFilters({ dateTo: (e.target as HTMLInputElement).value || undefined })
-const onLocation = (e: Event) => {
-  const v = (e.target as HTMLSelectElement).value
-  ui.setFilters({ locations: v ? [Number(v)] : undefined })
-}
-function togglePerson(id: number) {
-  const current = ui.filters.people ?? []
-  ui.setFilters({ people: current.includes(id) ? current.filter(x => x !== id) : [...current, id] })
-}
 function clearAll() {
   ui.clearFilters()
   ui.setText('')
@@ -136,8 +136,8 @@ const detail = computed(() => {
 <template>
   <div class="flex h-dvh flex-col bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
     <header class="border-b border-neutral-200 dark:border-neutral-800">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
-        <nav class="flex min-w-0 flex-wrap items-center gap-1 text-sm" aria-label="Album path">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 md:gap-y-2">
+        <nav class="flex min-w-0 max-w-full items-center gap-1 text-sm max-md:basis-full max-md:overflow-x-auto max-md:whitespace-nowrap md:flex-wrap" aria-label="Album path">
           <button type="button" :class="[BUTTON, ui.albumId === null ? 'font-semibold' : '']" @click="ui.setAlbum(null)">
             All photos
           </button>
@@ -152,77 +152,87 @@ const detail = computed(() => {
           type="search"
           placeholder="Search photos…"
           aria-label="Search photos"
-          :class="[FIELD, 'ml-auto w-full text-sm sm:w-64']"
+          :class="[FIELD, 'ml-auto min-w-0 max-md:min-h-11 max-md:w-full max-md:text-base md:w-64 md:text-sm']"
           :value="ui.text"
           @input="onSearch"
         />
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 pb-2 text-sm">
-        <label class="flex items-center gap-1.5">
-          View
-          <select :class="FIELD" :value="view" @change="onView">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-2 px-3 pb-2 text-sm md:gap-x-4">
+        <label class="flex min-w-0 items-center gap-1.5">
+          <span class="sr-only md:not-sr-only">View</span>
+          <select :class="[FIELD, 'max-md:min-h-11 max-md:text-base']" :value="view" @change="onView">
             <option value="grid">Square grid</option>
             <option value="masonry">Masonry</option>
             <option value="carousel">Carousel</option>
           </select>
         </label>
-        <label class="flex items-center gap-1.5">
-          Group by
-          <select :class="FIELD" :value="ui.groupBy" @change="onGroup">
-            <option v-for="g in GROUP_BYS" :key="g" :value="g">{{ GROUP_LABELS[g] }}</option>
-          </select>
-        </label>
-        <label class="flex items-center gap-1.5">
-          Sort
-          <select :class="FIELD" :value="sortValue" @change="onSort">
-            <option v-if="ui.albumId !== null" value="album">Album order</option>
-            <option value="date-asc">Oldest first</option>
-            <option value="date-desc">Newest first</option>
-          </select>
-        </label>
-        <label v-if="view !== 'carousel'" class="flex items-center gap-1.5">
-          Zoom
-          <input type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="onZoom" />
-        </label>
-        <label class="flex items-center gap-1.5">
-          From
-          <input type="date" :class="FIELD" :min="range?.min" :max="range?.max" :value="ui.filters.dateFrom ?? ''" @change="onDateFrom" />
-        </label>
-        <label class="flex items-center gap-1.5">
-          To
-          <input type="date" :class="FIELD" :min="range?.min" :max="range?.max" :value="ui.filters.dateTo ?? ''" @change="onDateTo" />
-        </label>
-        <label v-if="locations.length" class="flex items-center gap-1.5">
-          Place
-          <select :class="FIELD" :value="ui.filters.locations?.[0] ?? ''" @change="onLocation">
-            <option value="">Anywhere</option>
-            <option v-for="l in locations" :key="l.id" :value="l.id">
-              {{ '\u2003'.repeat(l.depth) }}{{ l.label }} ({{ l.count }})
-            </option>
-          </select>
-        </label>
-        <button v-if="filtersOrSearchActive" type="button" :class="[BUTTON, 'underline']" @click="clearAll">Clear filters</button>
-        <span class="ml-auto text-neutral-500">{{ result.photos.length }} of {{ result.scopeCount }}</span>
-        <button v-if="view !== 'carousel'" type="button" :class="[BUTTON, 'border border-neutral-300 dark:border-neutral-700']" :aria-pressed="ui.sidebarOpen" @click="ui.toggleSidebar()">
-          Details
-        </button>
-      </div>
-
-      <div v-if="people.length" class="flex flex-wrap items-center gap-2 px-3 pb-2 text-sm">
-        <span class="text-neutral-500">People</span>
         <button
-          v-for="person in people"
-          :key="person.id"
           type="button"
-          :aria-pressed="ui.filters.people?.includes(person.id) ?? false"
-          :class="[CHIP, ui.filters.people?.includes(person.id) ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900' : 'border-neutral-300 dark:border-neutral-700']"
-          @click="togglePerson(person.id)"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded border border-neutral-300 px-2.5 font-medium md:hidden dark:border-neutral-700"
+          aria-haspopup="dialog"
+          aria-controls="gallery-filters"
+          :aria-label="filterCount ? `Filters, ${filterCount} active` : 'Filters'"
+          :aria-expanded="filtersOpen"
+          @click="openFilters"
         >
-          {{ person.name }} <span class="opacity-60">{{ person.count }}</span>
+          <AppIcon name="sliders-horizontal" class="size-4" />
+          Filters<span v-if="filterCount" aria-hidden="true" class="rounded-full bg-primary px-1.5 text-xs text-white">{{ filterCount }}</span>
         </button>
+        <div class="hidden md:contents">
+          <GalleryFilterFields :locations="locations" :people="people" :range="range" :show-zoom="view !== 'carousel'">
+            <button v-if="filtersOrSearchActive" type="button" :class="[BUTTON, 'underline']" @click="clearAll">Clear filters</button>
+            <span class="ml-auto whitespace-nowrap text-neutral-600 dark:text-neutral-300">{{ result.photos.length }} of {{ result.scopeCount }}</span>
+            <button v-if="view !== 'carousel'" type="button" :class="[BUTTON, 'border border-neutral-300 dark:border-neutral-700']" :aria-pressed="ui.sidebarOpen" @click="ui.toggleSidebar()">
+              Details
+            </button>
+          </GalleryFilterFields>
+        </div>
+        <span class="ml-auto whitespace-nowrap text-xs text-neutral-600 md:hidden dark:text-neutral-300">{{ result.photos.length }} of {{ result.scopeCount }}</span>
       </div>
     </header>
+
+    <dialog
+      id="gallery-filters"
+      ref="filtersDrawer"
+      aria-labelledby="gallery-filters-title"
+      class="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none overflow-hidden rounded-t-2xl bg-white p-0 text-neutral-900 backdrop:bg-black/55 dark:bg-neutral-950 dark:text-neutral-100"
+      @close="filtersOpen = false"
+      @click.self="closeFilters"
+    >
+      <div class="flex max-h-[85dvh] flex-col">
+        <div class="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-1 dark:border-neutral-800">
+          <div>
+            <h2 id="gallery-filters-title">Filters and display</h2>
+            <p aria-live="polite" class="text-xs text-neutral-600 dark:text-neutral-300">{{ result.photos.length }} of {{ result.scopeCount }} photos</p>
+          </div>
+          <button type="button" aria-label="Close filters" autofocus class="grid size-11 place-items-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800" @click="closeFilters">
+            <AppIcon name="x" class="size-5" />
+          </button>
+        </div>
+        <div class="grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 text-sm">
+          <GalleryFilterFields
+            v-if="filtersOpen"
+            :locations="locations"
+            :people="people"
+            :range="range"
+            :show-zoom="view !== 'carousel'"
+            stacked
+          />
+        </div>
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm dark:border-neutral-800">
+          <button
+            type="button"
+            :disabled="!filtersOrSearchActive"
+            class="min-h-11 rounded px-2 underline disabled:opacity-50"
+            @click="clearAll"
+          >
+            {{ ui.text.trim() ? 'Clear search and filters' : 'Clear filters' }}
+          </button>
+          <button type="button" class="min-h-11 rounded-lg bg-primary px-4 font-semibold text-white" @click="closeFilters">Done</button>
+        </div>
+      </div>
+    </dialog>
 
     <div v-if="loading" class="grid flex-1 place-items-center text-neutral-500">Loading…</div>
 

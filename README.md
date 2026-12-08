@@ -4,9 +4,26 @@
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+<!-- coderabbit-ai-generated:v1 -->
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+<!-- coderabbit-ai-generated-section:v1:82dc8f5d231612496216c55fc0923609cb36decea353e8af8e692185faf936a2 -->
+
+### Public gallery on Cloudflare
+
+In Cloudflare Workers Builds, set the root directory to the repository root, the build command to `pnpm run build:public`, and the deploy command to `pnpm exec wrangler deploy --config wrangler.public.jsonc`. If branch previews are enabled, use `pnpm exec wrangler preview --config wrangler.public.jsonc` as the preview command.
+
+The public build generates `.output/public`. The public Wrangler config serves that directory as a single page app, including direct album links. It needs no server entry point or private bucket binding.
+
+To verify the public deployment locally without publishing:
+
+```sh
+pnpm run build:public
+pnpm exec wrangler deploy --config wrangler.public.jsonc --dry-run
+```
+
+Keep `wrangler.jsonc` for the private Worker; use the explicit public config for this deployment.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Add your files
 

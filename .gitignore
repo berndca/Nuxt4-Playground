@@ -16,6 +16,10 @@
 # Nuxt
 /.nuxt/
 /.output/
+/dist
+
+# Wrangler local runtime
+/.wrangler/
 
 # production
 /build

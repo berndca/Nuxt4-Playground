@@ -13,7 +13,7 @@ import { SORT_MODES, type SortMode } from './query'
  * Parsing never throws: anything unknown or malformed falls back to the default.
  */
 
-export const VIEW_MODES = ['carousel', 'grid', 'filmstrip', 'timeline', 'masonry'] as const
+export const VIEW_MODES = ['carousel', 'grid', 'filmstrip', 'timeline', 'masonry', 'albums'] as const
 export type ViewMode = (typeof VIEW_MODES)[number]
 
 export interface ShareableState {

@@ -10,6 +10,7 @@ import { useGallery } from '../composables/useGallery'
 import { useManifest } from '../composables/useManifest'
 import { useUiStore } from '../stores/ui'
 import { useUrlSync } from '../utils/useUrlSync'
+import { buildAlbumCards, filterAlbumCards } from '../utils/albums'
 
 // One page serves "/" and "/album/<id>". The store holds the view state and useUrlSync() mirrors it to the URL.
 // A constant key keeps this component alive when only the path changes (no remount, scroll position survives).
@@ -61,14 +62,31 @@ function closeFilters() {
 watch(isWide, closeFilters)
 
 const mobileDetailsOpen = ref(false)
-const detailsOpen = computed(() => view.value !== 'carousel' && (isWide.value ? ui.sidebarOpen : mobileDetailsOpen.value))
+const detailsOpen = computed(() => view.value !== 'carousel' && view.value !== 'albums' && (isWide.value ? ui.sidebarOpen : mobileDetailsOpen.value))
 function toggleDetails() {
   if (isWide.value) ui.toggleSidebar()
   else mobileDetailsOpen.value = !mobileDetailsOpen.value
 }
 
-const view = computed(() => ui.view === 'carousel' || ui.view === 'masonry' ? ui.view : 'grid')
+const view = computed(() => ui.view === 'carousel' || ui.view === 'masonry' || ui.view === 'albums' ? ui.view : 'grid')
 const carouselPhotos = computed(() => result.value.groups.flatMap(group => group.photos))
+const albumCards = computed(() => gallery.value ? buildAlbumCards(gallery.value) : [])
+const visibleAlbums = computed(() => filterAlbumCards(albumCards.value, ui.text))
+watch(view, mode => { if (mode === 'albums') closeFilters() })
+
+function openAlbum(id: string) {
+  ui.setAlbum(id)
+  ui.setText('')
+  ui.setView('grid')
+}
+
+function showAllPhotos() {
+  if (view.value === 'albums') {
+    ui.setText('')
+    ui.setView('grid')
+  }
+  ui.setAlbum(null)
+}
 
 function clearAll() {
   ui.clearFilters()
@@ -96,7 +114,7 @@ function focalPosition(p: PhotoRec): string {
 
 /** Left/right arrows move the selection. Only attached to the grid, so typing in inputs is unaffected. */
 function onGridKey(e: KeyboardEvent) {
-  if (view.value === 'carousel') return
+  if (view.value === 'carousel' || view.value === 'albums') return
   const delta = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
   if (delta === 0) return
   e.preventDefault()
@@ -106,7 +124,7 @@ function onGridKey(e: KeyboardEvent) {
 watch(
   [() => ui.photoId, view],
   async ([id, mode]) => {
-    if (!id || mode === 'carousel') return
+    if (!id || mode === 'carousel' || mode === 'albums') return
     await nextTick()
     document.getElementById(`tile-${id}`)?.scrollIntoView({ block: 'nearest' })
   },
@@ -144,20 +162,24 @@ const detail = computed(() => {
       />
       <div class="flex items-center gap-2 px-3 py-1.5">
         <nav class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm whitespace-nowrap" aria-label="Album path">
-          <button type="button" :class="[BUTTON, ui.albumId === null ? 'font-semibold' : '']" :aria-current="ui.albumId === null ? 'page' : undefined" @click="ui.setAlbum(null)">
+          <button type="button" :class="[BUTTON, ui.albumId === null && view !== 'albums' ? 'font-semibold' : '']" :aria-current="ui.albumId === null && view !== 'albums' ? 'page' : undefined" @click="showAllPhotos">
             All Photos
           </button>
-          <template v-for="a in crumbs" :key="a.id">
+          <template v-if="view === 'albums'">
+            <span class="text-neutral-500" aria-hidden="true">›</span>
+            <span class="font-semibold" aria-current="page">Albums</span>
+          </template>
+          <template v-for="a in view === 'albums' ? [] : crumbs" :key="a.id">
             <span class="text-neutral-500" aria-hidden="true">›</span>
             <button type="button" :class="[BUTTON, a.id === ui.albumId ? 'font-semibold' : '']" :aria-current="a.id === ui.albumId ? 'page' : undefined" @click="ui.setAlbum(a.id)">
               {{ a.title }}
             </button>
           </template>
         </nav>
-        <span class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">{{ result.photos.length }} of {{ result.scopeCount }}</span>
+        <span class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">{{ view === 'albums' ? `${visibleAlbums.length} of ${albumCards.length} albums` : `${result.photos.length} of ${result.scopeCount}` }}</span>
       </div>
       <section
-        v-if="isWide && filtersOpen"
+        v-if="view !== 'albums' && isWide && filtersOpen"
         aria-label="Photo filters"
         class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
       >
@@ -220,6 +242,35 @@ const detail = computed(() => {
     </div>
 
     <main v-else-if="gallery" class="flex min-h-0 flex-1">
+      <section v-if="view === 'albums'" class="min-w-0 flex-1 overflow-y-auto p-3" aria-label="Albums">
+        <div v-if="visibleAlbums.length === 0" class="grid place-items-center py-16 text-center text-neutral-500">
+          <div>
+            <p class="mb-3">{{ ui.text.trim() ? 'No albums match your search.' : 'No albums available.' }}</p>
+            <button v-if="ui.text.trim()" type="button" :class="[BUTTON, 'underline']" @click="ui.setText('')">Clear search</button>
+          </div>
+        </div>
+        <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-4">
+          <button
+            v-for="card in visibleAlbums"
+            :key="card.album.id"
+            type="button"
+            class="flex min-w-0 flex-col overflow-hidden rounded-lg border border-neutral-200 text-left hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-primary dark:border-neutral-700 dark:hover:border-neutral-500"
+            @click="openAlbum(card.album.id)"
+          >
+            <img v-if="card.cover" :src="thumb(card.cover)" alt="" class="aspect-square w-full bg-neutral-200 object-cover dark:bg-neutral-800" loading="lazy" decoding="async" />
+            <div v-else class="grid aspect-square w-full place-items-center bg-neutral-100 text-sm text-neutral-500 dark:bg-neutral-800">No cover</div>
+            <div class="space-y-2 p-3">
+              <h2 class="wrap-break-word">{{ card.album.title }}</h2>
+              <p class="text-sm text-neutral-600 dark:text-neutral-300">{{ card.album.photos.length }} {{ card.album.photos.length === 1 ? 'photo' : 'photos' }}</p>
+              <p v-if="card.album.description" class="line-clamp-2 text-sm text-neutral-600 dark:text-neutral-300">{{ card.album.description }}</p>
+              <div v-if="card.tags.length" class="flex flex-wrap gap-1">
+                <span v-for="tag in card.tags" :key="tag.pk" class="rounded-full bg-neutral-100 px-2 py-0.5 text-xs dark:bg-neutral-800">{{ tag.name }}</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+      <template v-else>
       <section v-show="isWide || !detailsOpen" class="min-w-0 flex-1 overflow-y-auto p-3 outline-none" :tabindex="view === 'carousel' ? undefined : 0" aria-label="Photos" @keydown="onGridKey">
         <div v-if="albumMissing" class="grid h-full place-items-center text-center">
           <div>
@@ -328,6 +379,7 @@ const detail = computed(() => {
           </dl>
         </div>
       </aside>
+      </template>
     </main>
   </div>
 </template>

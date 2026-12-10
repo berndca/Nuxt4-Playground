@@ -6,7 +6,7 @@ import { useUiStore } from '../stores/ui'
 import { GROUP_BYS, type GroupBy } from '../utils/group'
 
 const props = defineProps<{
-  view: 'grid' | 'masonry' | 'carousel'
+  view: 'grid' | 'masonry' | 'carousel' | 'albums'
   filtersOpen: boolean
   filterCount: number
   detailsOpen: boolean
@@ -28,10 +28,18 @@ const FIELD = 'min-h-11 min-w-0 rounded-md border border-neutral-200 bg-neutral-
 const ICON_BUTTON = 'relative inline-grid size-11 shrink-0 place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-blue-50 aria-expanded:text-blue-700 md:size-9 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:aria-expanded:bg-blue-950 dark:aria-expanded:text-blue-200'
 
 const inputValue = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value
+function goHome() {
+  if (props.view === 'albums') {
+    ui.setText('')
+    ui.setView('grid')
+  }
+  ui.setAlbum(null)
+}
 const viewOptions = [
   { value: 'grid', label: 'Square grid', short: 'Grid' },
   { value: 'masonry', label: 'Masonry', short: 'Masonry' },
   { value: 'carousel', label: 'Carousel', short: 'Carousel' },
+  { value: 'albums', label: 'Album View', short: 'Albums' },
 ] as const
 const sortOptions: { value: SortMode; label: string; short: string }[] = [
   { value: 'album', label: 'Album order', short: 'Album' },
@@ -49,7 +57,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       onSelect: () => ui.setView(option.value),
     })),
   },
-  {
+  ...(props.view === 'albums' ? [] : [{
     label: 'Sort',
     current: sortOptions.find(option => option.value === sortValue.value)?.short ?? '',
     children: sortOptions.filter(option => option.value !== 'album' || ui.albumId !== null).map(option => ({
@@ -66,7 +74,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       class: group === ui.groupBy ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
       onSelect: () => ui.setGroupBy(group),
     })),
-  },
+  }]),
 ])
 </script>
 
@@ -78,7 +86,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
     <button
       type="button"
       class="flex min-h-11 min-w-0 items-center gap-2 rounded-md text-left font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-primary"
-      @click="ui.setAlbum(null)"
+      @click="goHome"
     >
       <img src="/logo.svg" alt="" class="size-9 shrink-0" />
       <span class="truncate">Bernd's Gallery</span>
@@ -86,6 +94,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
 
     <div class="col-start-2 row-start-1 flex items-center gap-0.5 xl:col-start-3">
       <button
+        v-if="view !== 'albums'"
         type="button"
         :class="ICON_BUTTON"
         :aria-label="filterCount ? `Filters, ${filterCount} active` : 'Filters'"
@@ -97,7 +106,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
         <span v-if="filterCount" aria-hidden="true" class="absolute top-1 right-0.5 rounded-full bg-primary px-1 text-[0.625rem] text-white">{{ filterCount }}</span>
       </button>
       <button
-        v-if="view !== 'carousel'"
+        v-if="view !== 'carousel' && view !== 'albums'"
         type="button"
         :class="ICON_BUTTON"
         aria-label="Details"
@@ -122,11 +131,11 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
     <div class="col-span-2 grid min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:col-span-1 xl:col-start-2 xl:row-start-1">
       <div class="col-span-2 flex min-w-0 justify-center sm:min-w-48 sm:flex-1 sm:px-3 xl:px-6">
         <label class="relative w-full max-w-xl min-w-0">
-          <span class="sr-only">Search photos</span>
+          <span class="sr-only">{{ view === 'albums' ? 'Search albums' : 'Search photos' }}</span>
           <AppIcon name="search" class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-neutral-500" />
           <input
             type="search"
-            placeholder="Search photos…"
+            :placeholder="view === 'albums' ? 'Search albums…' : 'Search photos…'"
             :class="[FIELD, 'w-full py-1.5 pr-2 pl-8']"
             :value="ui.text"
             @input="ui.setText(inputValue($event))"
@@ -160,7 +169,7 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
       </UNavigationMenu>
       <label
         class="col-span-2 min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 sm:col-span-1 md:min-h-9 dark:text-neutral-300"
-        :class="view === 'carousel' ? 'hidden lg:invisible lg:flex' : 'flex'"
+        :class="view === 'carousel' || view === 'albums' ? 'hidden lg:invisible lg:flex' : 'flex'"
       >
         Zoom
         <input class="min-w-0 sm:w-20" type="range" min="1" max="6" step="1" :value="ui.tileZoom" @input="ui.updatePrefs({ tileZoom: Number(inputValue($event)) })" />

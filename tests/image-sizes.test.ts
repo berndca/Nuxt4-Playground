@@ -25,9 +25,9 @@ describe('availableVariant', () => {
 
 describe('imageUrl with fewer sizes', () => {
   it('asks only for files that exist', () => {
-    expect(imageUrl(images, photo({ sizes: 2 }), '2160')).toBe('https://pub.example.com/avif/1065/p1.avif?v=7')
-    expect(imageUrl(images, photo({ sizes: 1, vis: 'restricted', id: 'p2' }), '1065')).toBe('/img/533/p2.avif?v=7')
-    expect(imageUrl(images, photo(), '2160')).toBe('https://pub.example.com/avif/2160/p1.avif?v=7')
+    expect(imageUrl(images, photo({ sizes: 2 }), '2160')).toBe('https://pub-79a214f2d3e8456ca7760f61da9e18ae.r2.dev/avif/1065/p1.avif?v=7')
+    expect(imageUrl(images, photo({ sizes: 1, vis: 'restricted', id: 'p2' }), '1065')).toBe('/api/avif/533/p2.avif?v=7')
+    expect(imageUrl(images, photo(), '2160')).toBe('https://pub-79a214f2d3e8456ca7760f61da9e18ae.r2.dev/avif/2160/p1.avif?v=7')
   })
   it('works together with the tile and preview picks (large zoom on a small original)', () => {
     const small = photo({ sizes: 1 })

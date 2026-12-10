@@ -16,7 +16,7 @@ export interface Gallery {
   photos: PhotoRec[]                              // sorted by created asc
   photoById: Map<string, PhotoRec>
   albums: Map<string, Album>
-  albumChildren: Map<string | null, string[]>     // null key = top-level albums, manifest order
+  // albumChildren: Map<string | null, string[]>     // null key = top-level albums, manifest order
   albumsOfPhoto: Map<string, string[]>
   people: Map<number, Person>
   cameras: Map<number, Camera>
@@ -95,19 +95,11 @@ export function buildGallery(manifest: Manifest): Gallery {
     ;(locationChildren.get(key) ?? locationChildren.set(key, []).get(key)!).push(l.id)
   }
 
-  const albumChildren = new Map<string | null, string[]>()
   const albumsOfPhoto = new Map<string, string[]>()
-  for (const a of manifest.albums) {
-    const key = a.parent !== null && albums.has(a.parent) ? a.parent : null
-    ;(albumChildren.get(key) ?? albumChildren.set(key, []).get(key)!).push(a.id)
-    for (const pid of a.photos) {
-      ;(albumsOfPhoto.get(pid) ?? albumsOfPhoto.set(pid, []).get(pid)!).push(a.id)
-    }
-  }
 
   return {
     manifest, photos, photoById: new Map(photos.map(p => [p.id, p])),
-    albums, albumChildren, albumsOfPhoto, people, cameras, locations, locationChildren, locationPhotoCount,
+    albums, albumsOfPhoto, people, cameras, locations, locationChildren, locationPhotoCount,
   }
 }
 
@@ -120,7 +112,7 @@ export function albumPath(g: Gallery, id: string): Album[] {
     seen.add(cur)
     const a: Album = g.albums.get(cur)!
     path.unshift(a)
-    cur = a.parent
+    cur = null
   }
   return path
 }
@@ -135,7 +127,6 @@ export function albumPhotoIds(g: Gallery, albumId: string, recursive: boolean): 
     if (!a || visited.has(id)) return
     visited.add(id)
     for (const pid of a.photos) if (!seen.has(pid)) { seen.add(pid); out.push(pid) }
-    if (recursive) for (const child of g.albumChildren.get(id) ?? []) walk(child)
   }
   walk(albumId)
   return out

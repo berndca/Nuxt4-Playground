@@ -79,19 +79,6 @@ function clearAll() {
 const crumbs = computed(() => (gallery.value && ui.albumId ? albumPath(gallery.value, ui.albumId) : []))
 const albumMissing = computed(() => !!gallery.value && ui.albumId !== null && !gallery.value.albums.has(ui.albumId))
 
-/** Sub-albums of the current album, or the top-level albums at the root. */
-const childAlbums = computed(() => {
-  const g = gallery.value
-  if (!g) return []
-  return (g.albumChildren.get(ui.albumId) ?? []).flatMap(id => {
-    const a = g.albums.get(id)
-    if (!a) return []
-    const cover = g.photoById.get(a.cover ?? a.photos[0] ?? '')
-    const src = cover ? imageUrl(g.manifest.images, cover, tileVariant(g.manifest.images, 1)) : null
-    return [{ id: a.id, title: a.title, count: a.photos.length, src }]
-  })
-})
-
 // ---- grid ---------------------------------------------------------------------
 const tileWidth = computed(() => `${TILE_MIN_PX[ui.tileZoom - 1] ?? 150}px`)
 const gridStyle = computed(() => view.value === 'masonry'
@@ -249,23 +236,6 @@ const detail = computed(() => {
             :photos="carouselPhotos"
             :images="gallery.manifest.images"
           />
-
-          <div v-if="childAlbums.length" class="mb-5 flex flex-wrap gap-3">
-            <button
-              v-for="a in childAlbums"
-              :key="a.id"
-              type="button"
-              class="flex w-56 items-center gap-3 rounded-lg border border-neutral-200 p-2 text-left hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
-              @click="ui.setAlbum(a.id)"
-            >
-              <img v-if="a.src" :src="a.src" alt="" loading="lazy" class="size-14 shrink-0 rounded object-cover" />
-              <span v-else class="size-14 shrink-0 rounded bg-neutral-200 dark:bg-neutral-800" aria-hidden="true"></span>
-              <span class="min-w-0">
-                <span class="block truncate text-sm font-medium">{{ a.title }}</span>
-                <span class="text-xs text-neutral-500">{{ a.count }} photos</span>
-              </span>
-            </button>
-          </div>
 
           <div v-if="result.photos.length === 0" class="grid place-items-center py-16 text-center text-neutral-500">
             <div>

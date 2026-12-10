@@ -37,7 +37,6 @@ export interface Album {
   title: string
   comment?: string
   description?: string
-  parent: string | null // already re-parented to null if the real parent is not visible
   cover?: string        // photo id, only present if that photo is in the manifest
   vis: Visibility
   photos: string[]      // photo ids in album order

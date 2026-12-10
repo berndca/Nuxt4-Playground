@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { NavigationMenuItem } from '@nuxt/ui'
+import type { DropdownMenuItem  } from '@nuxt/ui'
 import type { SortMode } from '../utils/query'
 import { useUiStore } from '../stores/ui'
 import { GROUP_BYS, type GroupBy } from '../utils/group'
@@ -13,6 +13,55 @@ const props = defineProps<{
 }>()
 
 defineEmits<{ toggleFilters: []; toggleDetails: [] }>()
+
+interface ToolbarMenu {
+  key: string
+  label: string
+  current: string
+  items: DropdownMenuItem[]
+}
+
+const menus = computed<ToolbarMenu[]>(() => [
+  {
+    key: 'views',
+    label: 'Views',
+    current: viewOptions.find(option => option.value === props.view)?.short ?? '',
+    items: viewOptions.map(option => ({
+      label: option.label,
+      type: 'checkbox' as const,
+      checked: option.value === props.view,
+      onSelect: () => ui.setView(option.value),
+    })),
+  },
+  ...(props.view === 'albums'
+    ? []
+    : [
+        {
+          key: 'sort',
+          label: 'Sort',
+          current: sortOptions.find(option => option.value === sortValue.value)?.short ?? '',
+          items: sortOptions
+            .filter(option => option.value !== 'album' || ui.albumId !== null)
+            .map(option => ({
+              label: option.label,
+              type: 'checkbox' as const,
+              checked: option.value === sortValue.value,
+              onSelect: () => ui.setSort(option.value),
+            })),
+        },
+        {
+          key: 'group',
+          label: 'Order by',
+          current: GROUP_LABELS[ui.groupBy],
+          items: GROUP_BYS.map(group => ({
+            label: GROUP_LABELS[group],
+            type: 'checkbox' as const,
+            checked: group === ui.groupBy,
+            onSelect: () => ui.setGroupBy(group),
+          })),
+        },
+      ]),
+])
 
 const ui = useUiStore()
 const colorMode = useColorMode()
@@ -47,35 +96,35 @@ const sortOptions: { value: SortMode; label: string; short: string }[] = [
   { value: 'date-desc', label: 'Newest first', short: 'Newest' },
 ]
 const sortValue = computed(() => ui.albumId === null && ui.sort === 'album' ? 'date-asc' : ui.sort)
-const menuItems = computed<NavigationMenuItem[]>(() => [
-  {
-    label: 'Views',
-    current: viewOptions.find(option => option.value === props.view)?.short ?? '',
-    children: viewOptions.map(option => ({
-      label: option.label, 'aria-pressed': option.value === props.view,
-      class: option.value === props.view ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
-      onSelect: () => ui.setView(option.value),
-    })),
-  },
-  ...(props.view === 'albums' ? [] : [{
-    label: 'Sort',
-    current: sortOptions.find(option => option.value === sortValue.value)?.short ?? '',
-    children: sortOptions.filter(option => option.value !== 'album' || ui.albumId !== null).map(option => ({
-      label: option.label, 'aria-pressed': option.value === sortValue.value,
-      class: option.value === sortValue.value ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
-      onSelect: () => ui.setSort(option.value),
-    })),
-  },
-  {
-    label: 'Order by',
-    current: GROUP_LABELS[ui.groupBy],
-    children: GROUP_BYS.map(group => ({
-      label: GROUP_LABELS[group], 'aria-pressed': group === ui.groupBy,
-      class: group === ui.groupBy ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
-      onSelect: () => ui.setGroupBy(group),
-    })),
-  }]),
-])
+// const menuItems = computed<NavigationMenuItem[]>(() => [
+//   {
+//     label: 'Views',
+//     current: viewOptions.find(option => option.value === props.view)?.short ?? '',
+//     children: viewOptions.map(option => ({
+//       label: option.label, 'aria-pressed': option.value === props.view,
+//       class: option.value === props.view ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
+//       onSelect: () => ui.setView(option.value),
+//     })),
+//   },
+//   ...(props.view === 'albums' ? [] : [{
+//     label: 'Sort',
+//     current: sortOptions.find(option => option.value === sortValue.value)?.short ?? '',
+//     children: sortOptions.filter(option => option.value !== 'album' || ui.albumId !== null).map(option => ({
+//       label: option.label, 'aria-pressed': option.value === sortValue.value,
+//       class: option.value === sortValue.value ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
+//       onSelect: () => ui.setSort(option.value),
+//     })),
+//   },
+//   {
+//     label: 'Order by',
+//     current: GROUP_LABELS[ui.groupBy],
+//     children: GROUP_BYS.map(group => ({
+//       label: GROUP_LABELS[group], 'aria-pressed': group === ui.groupBy,
+//       class: group === ui.groupBy ? 'rounded-md bg-neutral-100 dark:bg-neutral-800' : '',
+//       onSelect: () => ui.setGroupBy(group),
+//     })),
+//   }]),
+// ])
 </script>
 
 <template>
@@ -142,31 +191,34 @@ const menuItems = computed<NavigationMenuItem[]>(() => [
           />
         </label>
       </div>
-      <UNavigationMenu
+      <div
+        role="group"
         aria-label="Views, sort, and order by"
-        :items="menuItems"
-        content-orientation="vertical"
-        class="col-span-2 w-full sm:w-auto sm:shrink-0 [&>div:first-child]:w-full"
-        :ui="{
-          list: 'w-full gap-1',
-          item: 'flex-1 py-0 sm:flex-none',
-          link: 'min-h-11 rounded-md px-2.5 py-1 text-neutral-900 hover:bg-neutral-100 md:min-h-9 dark:text-neutral-100 dark:hover:bg-neutral-800',
-          viewport: 'left-0 w-full sm:left-0 sm:w-44 rtl:right-0',
-          content: 'w-full',
-          childLink: 'min-h-11 items-center md:min-h-9',
-        }"
+        class="col-span-2 flex w-full items-center gap-1 sm:w-auto sm:shrink-0"
       >
-        <template #item-label="{ item }">
-          <span v-if="'current' in item" class="flex flex-col items-start leading-none">
-            <span class="text-[0.6875rem] font-normal text-neutral-500 dark:text-neutral-400">{{ item.label }}</span>
-            <span class="mt-0.5 text-sm font-medium">{{ item.current }}</span>
-          </span>
-          <span v-else>{{ item.label }}</span>
-        </template>
-        <template #item-trailing>
-          <AppIcon name="chevron-down" class="size-4 shrink-0 text-neutral-500" />
-        </template>
-      </UNavigationMenu>
+        <UDropdownMenu
+          v-for="menu in menus"
+          :key="menu.key"
+          :items="menu.items"
+          :content="{ align: 'start', sideOffset: 4 }"
+          :ui="{
+            content: 'w-44',
+            item: 'min-h-11 items-center md:min-h-9',
+          }"
+        >
+          <button
+            type="button"
+            class="flex min-h-11 flex-1 items-center justify-between gap-2 rounded-md px-2.5 py-1 text-left text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-primary sm:flex-none md:min-h-9 dark:text-neutral-100 dark:hover:bg-neutral-800"
+          >
+            <span class="flex flex-col items-start leading-none">
+              <span class="text-[0.6875rem] font-normal text-neutral-500 dark:text-neutral-400">{{ menu.label }}</span>
+              <span class="mt-0.5 text-sm font-medium">{{ menu.current }}</span>
+            </span>
+            <AppIcon name="chevron-down" class="size-4 shrink-0 text-neutral-500" />
+          </button>
+        </UDropdownMenu>
+      </div>
+
       <label
         class="col-span-2 min-h-11 min-w-0 items-center gap-2 px-1 text-xs text-neutral-600 sm:col-span-1 md:min-h-9 dark:text-neutral-300"
         :class="view === 'carousel' || view === 'albums' ? 'hidden lg:invisible lg:flex' : 'flex'"

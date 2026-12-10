@@ -209,9 +209,8 @@ describe('imageUrl', () => {
     expect(imageUrl(manifest.images, g.photoById.get('p1')!, 'thumb')).toBe('https://pub-79a214f2d3e8456ca7760f61da9e18ae.r2.dev/avif/thumb/p1.avif?v=1793534400')
     expect(imageUrl(manifest.images, g.photoById.get('p2')!, 'full_res')).toBe('/api/avif/full_res/p2.avif?v=1793534400')
   })
-  it('falls back to the public base if a restricted base is missing', () => {
+  it('uses the private endpoint even if a restricted base is missing', () => {
     const pub = { ...manifest.images, restricted: undefined }
-    console.log("actual", imageUrl(pub, g.photoById.get('p2')!, 'thumb'))
     expect(imageUrl(pub, g.photoById.get('p2')!, '533').startsWith('/api/avif/533/p2.avif?v=1793534400')).toBe(true)
   })
 })

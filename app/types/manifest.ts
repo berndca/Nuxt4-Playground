@@ -32,6 +32,20 @@ export interface Location {
   lon?: number
 }
 
+export type TagCategory =
+  | 'location'
+  | 'activity'
+  | 'subject'
+  | 'trip'
+  | 'general'
+
+export interface Tag {
+  pk: number
+  name: string
+  slug: string
+  category: TagCategory
+}
+
 export interface Album {
   id: string
   title: string
@@ -40,6 +54,8 @@ export interface Album {
   cover?: string        // photo id, only present if that photo is in the manifest
   vis: Visibility
   photos: string[]      // photo ids in album order
+  related?: string[]     // album ids, only present if those albums are in the manifest
+  tags?: number[]         // tag pks
 }
 
 export interface Photo {
@@ -69,6 +85,7 @@ export interface Manifest {
   people: Person[]
   cameras: Camera[]
   locations: Location[]
+  tags?: Tag[]
   albums: Album[]
   photos: Photo[] // ordered by created
 }

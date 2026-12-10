@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { Manifest, Photo } from '../app/utils/manifest'
+import type { Manifest, Photo } from '../app/types/manifest'
 import { buildGallery } from '../app/utils/normalize'
 import { previewVariant, tileVariant } from '../app/utils/images'
 import { formatCreated, formatGroupTitle } from '../app/utils/format'
@@ -15,12 +15,12 @@ const manifest: Manifest = {
   cameras: [{ id: 1, model: 'Pixel', owner: 9 }],
   locations: [
     { id: 1, name: 'Europe', kind: 'continent' },
-    { id: 2, name: 'Spain', kind: 'country', parent: 1 },
-    { id: 3, name: 'Maspalomas', familiar: 'Playa del Inglés', kind: 'place', parent: 2 },
-    { id: 4, name: 'France', kind: 'country', parent: 1 },
-    { id: 5, name: 'Paris', kind: 'place', parent: 4 },
+    { id: 2, name: 'Spain', kind: 'country' },
+    { id: 3, name: 'Maspalomas', familiar: 'Playa del Inglés', kind: 'place'},
+    { id: 4, name: 'France', kind: 'country' },
+    { id: 5, name: 'Paris', kind: 'place' },
   ],
-  albums: [{ id: 'A', title: 'A', parent: null, vis: 'public', photos: ['a', 'b', 'c', 'd'] }],
+  albums: [{ id: 'A', title: 'A', vis: 'public', photos: ['a', 'b', 'c', 'd'] }],
   photos: [
     ph('a', '2026-10-03T15:32:10', { loc: 3, people: [2, 1] }),
     ph('b', '2026-10-04T09:00:00', { loc: 3, people: [2] }),

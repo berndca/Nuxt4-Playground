@@ -15,10 +15,10 @@ const manifest: Manifest = {
   cameras: [{ id: 1, model: 'Pixel', owner: 9 }],
   locations: [
     { id: 1, name: 'Europe', kind: 'continent' },
-    { id: 2, name: 'Spain', kind: 'country' },
-    { id: 3, name: 'Maspalomas', familiar: 'Playa del Inglés', kind: 'place'},
-    { id: 4, name: 'France', kind: 'country' },
-    { id: 5, name: 'Paris', kind: 'place' },
+    { id: 2, name: 'Spain', kind: 'country', parent: 1 },
+    { id: 3, name: 'Maspalomas', familiar: 'Playa del Inglés', kind: 'place', parent: 2 },
+    { id: 4, name: 'France', kind: 'country', parent: 1 },
+    { id: 5, name: 'Paris', kind: 'place', parent: 4 },
   ],
   albums: [{ id: 'A', title: 'A', vis: 'public', photos: ['a', 'b', 'c', 'd'] }],
   photos: [

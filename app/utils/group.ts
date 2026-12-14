@@ -5,7 +5,7 @@ export const GROUP_BYS = [
   'none',
   'day', 'week', 'month', 'year',
   'author', 'camera',
-  'continent', 'country', 'region', 'city',
+  'continent', 'country', 'region', 'province', 'place',
 ] as const
 
 export type GroupBy = (typeof GROUP_BYS)[number]
@@ -20,11 +20,12 @@ export interface Group {
 export const UNKNOWN_KEY = ''
 
 // Which location kinds satisfy each level, in order of preference.
-const LEVEL_KINDS: Record<'continent' | 'country' | 'region' | 'city', LocationKind[]> = {
+const LEVEL_KINDS: Record<'continent' | 'country' | 'region' | 'province' | 'place', LocationKind[]> = {
   continent: ['continent'],
   country: ['country'],
-  region: ['region', 'admin2'],
-  city: ['place'],
+  region: ['region'],
+  province: ['province'],
+  place: ['place'],
 }
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })

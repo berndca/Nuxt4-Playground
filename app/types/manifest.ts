@@ -9,6 +9,8 @@ export interface ImageConfig {
   ext: string         // 'avif'
 }
 
+export interface PublicImageConfig extends Omit<ImageConfig, 'restricted'> {}
+
 export interface Person {
   id: number
   name: string
@@ -20,7 +22,7 @@ export interface Camera {
   owner?: number // Person id; omitted if the exporter hides owners
 }
 
-export type LocationKind = 'continent' | 'country' | 'region' | 'admin2' | 'place' | 'poi'
+export type LocationKind = 'continent' | 'country' | 'region' | 'province' | 'place' | 'island' | 'other'
 
 export interface Location {
   id: number
@@ -77,15 +79,68 @@ export interface Photo {
   sizes?: number // how many image sizes exist (first N of images.variants); absent = all
   }
 
+export interface UserPermissions {
+  email: string
+  groups: string[]
+}
+
+interface PublicPhoto extends Omit<Photo, 'vis' | 'people' | 'cam' | 'created'| 'rating' > {
+  vis: 'public'
+}
+
+interface PublicAlbum extends Omit<Album, 'vis' | 'photos'> {
+  vis: 'public'
+  photos: string[]
+}
+
+interface AlbumsAndPhotos {
+  album: Album
+  photos: Photo[]
+}
+
+interface AlbumPermissions {
+  group: string
+  albums: string[] // album ids
+}
+
+export interface PrivateManifest {
+  schema: 1
+  generated: string
+  scope: "restricted"
+  images: ImageConfig
+  people: Person[]
+  cameras: Camera[]
+  locations: Location[]
+  tags?: Tag[]
+  userPermissions: UserPermissions[]
+  permissions: AlbumPermissions[]
+  albums: Record<string, AlbumsAndPhotos>
+}
+
+export interface PublicManifest {
+  schema: 1
+  generated: string
+  scope: "public"
+  images: PublicImageConfig
+  people: []
+  cameras: []
+  locations: []
+  tags?: Tag[]
+  albums: PublicAlbum[]
+  photos: PublicPhoto[]}
+
 export interface Manifest {
   schema: 1
   generated: string
-  scope: Visibility
+  user?: UserPermissions
   images: ImageConfig
   people: Person[]
   cameras: Camera[]
   locations: Location[]
   tags?: Tag[]
   albums: Album[]
-  photos: Photo[] // ordered by created
+  photos: Photo[]
 }
+
+
+export type UserGroupList = UserPermissions[];

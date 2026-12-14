@@ -109,8 +109,13 @@ function thumb(p: PhotoRec): string {
 }
 /** Keeps the interesting part of the photo visible when a tile crops it. */
 function focalPosition(p: PhotoRec): string {
-  return p.focal ? `${p.focal[0] * 100}% ${p.focal[1] * 100}%` : '50% 50%'
+  if (!p.focal) return '50% 50%'
+  const [x, y] = p.focal
+  const pctX = x <= 1 ? x * 100 : x
+  const pctY = y <= 1 ? y * 100 : y
+  return `${pctX}% ${pctY}%`
 }
+
 
 /** Left/right arrows move the selection. Only attached to the grid, so typing in inputs is unaffected. */
 function onGridKey(e: KeyboardEvent) {

@@ -34,12 +34,16 @@ export interface Location {
   lon?: number
 }
 
-export type TagCategory =
-  | 'location'
-  | 'activity'
-  | 'subject'
-  | 'trip'
-  | 'general'
+export const TAG_CATEGORIES = [
+  'location',
+  'activity',
+  'subject',
+  'trip',
+  'date',
+  'general',
+] as const
+
+export type TagCategory = (typeof TAG_CATEGORIES)[number]
 
 export interface Tag {
   pk: number

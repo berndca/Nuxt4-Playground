@@ -20,6 +20,7 @@
 
 # Wrangler local runtime
 /.wrangler/
+/.wrangler.save/
 
 # production
 /build

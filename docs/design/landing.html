@@ -2,7 +2,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gran Canaria — Editorial Photo Archive</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://app-companion-430619.appspot.com/static/cdn/v1/tailwindcss-play.js" data-stitch-cdn-src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -99,7 +99,7 @@ globalThis.tailwind.config = {
         'page-margin': '32px',
       },
       fontFamily: {
-        'display': ['"Bodoni Moda"', 'sans-serif'],
+        'display': ['"Libre Baskerville"', 'sans-serif'],
         'headline': ['"Newsreader"', 'sans-serif'],
         'title': ['"Newsreader"', 'sans-serif'],
         'body': ['"Newsreader"', 'sans-serif'],
@@ -140,8 +140,8 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://app-companion-430619.appspot.com/static/cdn/fonts/v1/material-symbols-outlined.css" data-stitch-cdn-href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block;
@@ -155,11 +155,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       vertical-align: middle;
     }
     [hidden] { display: none !important; }
-    .hero-scrim {
-      background:
-        radial-gradient(ellipse at 25% 70%, rgba(0, 26, 65, 0.52) 0%, rgba(0, 0, 0, 0) 65%),
-        linear-gradient(to top, rgba(18, 19, 26, 0.86) 0%, rgba(18, 19, 26, 0.34) 55%, rgba(18, 19, 26, 0.16) 100%);
-    }
   </style>
 </head>
 <body class="bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface antialiased">
@@ -169,7 +164,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
       <div class="max-w-[1280px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
         <a href="#top" class="flex items-baseline gap-gutter-md shrink-0">
-          <span data-design-text-token="title-lg" class="font-display text-title-lg tracking-tight uppercase text-light-on-surface dark:text-dark-on-surface">Gran Canaria</span>
+          <span data-design-text-token="title-lg" class="font-display text-title-lg tracking-tight uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Gran Canaria</span>
           <span data-design-text-token="label-md" class="hidden sm:inline font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Photo Archive</span>
         </a>
 
@@ -211,74 +206,69 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <main id="top" class="flex-1 max-w-[1280px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-section">
 
-      <!-- Full-Width Hero Photo Carousel -->
-      <section aria-label="Featured Gran Canaria photography carousel" class="flex flex-col gap-gutter-md">
-        <div class="relative overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant w-full aspect-[4/3] flex flex-col justify-between">
-          <img id="carousel-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDQkQMeLIXqgXnO3TGyLxuH5RmzxxozTM77aa8y3JNVNhBmKaf8Tjfm16KtM1cMAzwD1LcuwaIOaZLzWrrfGWX6LuLG9wACzk_POumRTJaqSpY2JYMn_jgKYTLpS2rhj_rxY1xvlVZvFLUre4carRR1nagI4hvWKKmtqkwEDW1kdqwZ7-lAXjKYibFUeNKV93-W0j0K8CNw9EK8n1ipGblGauFiKcFbtxv9a6iFAy7C4W5SRvU33BKh5ozb5PTK" alt="Volcanic caldera ridges and Canary pine forest above morning cloud inversion in Gran Canaria" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-surface-enter ease-surface-enter">
-          <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
-
-          <!-- Top Carousel Metadata & Controls -->
-          <div class="relative z-10 p-gutter-lg md:p-gutter-xl flex items-center justify-between gap-gutter-md">
-            <span id="carousel-kicker" data-design-text-token="label-md" class="font-label text-label-md uppercase text-light-on-primary-container tabular-nums">
-              01 / 05 · TEJEDA CALDERA
-            </span>
-
-            <div class="flex items-center gap-gutter-sm">
-              <button id="carousel-prev" type="button" aria-label="Previous featured photograph" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-on-primary/30 bg-dark-surface/60 text-light-on-primary hover:border-light-on-primary transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
-              </button>
-              <button id="carousel-next" type="button" aria-label="Next featured photograph" class="inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-on-primary/30 bg-dark-surface/60 text-light-on-primary hover:border-light-on-primary transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
-              </button>
-            </div>
+      <!-- Editorial Masthead + Unoccluded 4:3 Hero Photo Carousel -->
+      <section aria-label="Featured Gran Canaria photography carousel" class="flex flex-col gap-gutter-lg">
+        <!-- Masthead & Primary CTA Above -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-light-primary dark:text-dark-primary">28°N 15°W · Canary Archipelago</span>
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">
+              Gran Canaria
+            </h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Volcanic ridges, ancient pine forests, Atlantic dunes, and carved stone courtyards—268 photographs across 24 curated albums.
+            </p>
           </div>
 
-          <!-- Bottom Wordmark, Description & Primary CTA -->
-          <div class="relative z-10 p-gutter-lg md:p-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
-            <div class="flex flex-col gap-gutter-sm max-w-2xl">
-              <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-primary text-balance">
-                Gran Canaria
-              </h1>
-              <p id="carousel-caption" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-primary/90 text-pretty">
-                Volcanic ridges, ancient pine forests, Atlantic dunes, and carved stone courtyards—a 268-photograph introduction to the island across 24 curated albums.
-              </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-gutter-md shrink-0">
-              <!-- COMPONENT: button-primary -->
-              <a href="../album-index/AlbumIndex.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary-container text-light-on-primary hover:bg-light-primary dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change">
-                <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">Find Out More · Explore Albums</span>
-                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
-              </a>
-            </div>
+          <div class="flex items-center shrink-0">
+            <!-- COMPONENT: button-primary -->
+            <a href="../album-index/AlbumIndex.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary-container text-light-on-primary hover:bg-light-primary dark:bg-dark-primary dark:text-dark-on-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg uppercase">Find Out More · Explore Albums</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
           </div>
         </div>
 
-        <!-- Slide Selector Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm" role="tablist" aria-label="Select featured slide">
-          <button type="button" data-slide-index="0" role="tab" aria-selected="true" class="slide-tab text-left p-gutter-sm border border-light-primary dark:border-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container-low transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-primary dark:text-dark-primary tabular-nums">01 · Tejeda</span>
-            <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Caldera Cloud Inversion</span>
+        <!-- Pure 4:3 Photograph -->
+        <div class="border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low w-full aspect-[4/3] overflow-hidden">
+          <img id="carousel-img" src="https://lh3.googleusercontent.com/aida/ALJJyrD_i7IN-MsUyclLRyyVUjhZ43hFtYLawypiyfcaf7mWk-Vuvdd047Q0dEFkhClmxyrkoWruGNOrOB3g_hhCIGpqg2GNxxaVbhIwPSgSf7oCjD3agDDdSCfRGYQ8yz5JM6ncVGVppJaMs4DKy7n2JlhQvp3JA90Y7op4IbjT42-cWMLJAVuCSrJS7zPeTa4d70F5UujiP9H5fS6hN5RTpA0EIzh0sY5McU9NPm6ceZ-6hG0h02kEdKa-4tw78nMe" alt="Volcanic caldera ridges and Canary pine forest above morning cloud inversion in Gran Canaria" class="w-full h-full object-cover transition-opacity duration-surface-enter ease-surface-enter">
+        </div>
+
+        <!-- Slide Selector Strip Framed by Prev / Next Controls -->
+        <div class="flex items-center gap-gutter-sm">
+          <button id="carousel-prev" type="button" aria-label="Previous featured photograph" class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
           </button>
 
-          <button type="button" data-slide-index="1" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">02 · Maspalomas</span>
-            <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Atlantic Sand Dunes</span>
-          </button>
+          <div class="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm" role="tablist" aria-label="Select featured slide">
+            <button type="button" data-slide-index="0" role="tab" aria-selected="true" class="slide-tab text-left p-gutter-sm border border-light-primary dark:border-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-primary dark:text-dark-primary tabular-nums">01 · Tejeda</span>
+              <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Caldera Cloud Inversion</span>
+            </button>
 
-          <button type="button" data-slide-index="2" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">03 · Vegueta</span>
-            <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Canary Pine Balconies</span>
-          </button>
+            <button type="button" data-slide-index="1" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">02 · Maspalomas</span>
+              <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Atlantic Sand Dunes</span>
+            </button>
 
-          <button type="button" data-slide-index="3" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">04 · Agaete</span>
-            <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Basalt Sea Cliffs</span>
-          </button>
+            <button type="button" data-slide-index="2" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">03 · Vegueta</span>
+              <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Canary Pine Balconies</span>
+            </button>
 
-          <button type="button" data-slide-index="4" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">05 · Guayadeque</span>
-            <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Volcanic Cave Homes</span>
+            <button type="button" data-slide-index="3" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">04 · Agaete</span>
+              <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Basalt Sea Cliffs</span>
+            </button>
+
+            <button type="button" data-slide-index="4" role="tab" aria-selected="false" class="slide-tab text-left p-gutter-sm border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="block font-label text-label-md uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">05 · Guayadeque</span>
+              <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Volcanic Cave Homes</span>
+            </button>
+          </div>
+
+          <button id="carousel-next" type="button" aria-label="Next featured photograph" class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
           </button>
         </div>
       </section>
@@ -339,7 +329,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </footer>
   </div>
 
-  <script data-stitch-original-script="549e4c7ad1378364===../../images/hero_caldera_panorama.jpg|||d45a9e578fbd7afc===../../images/album_maspalomas_dunes.jpg|||96a93edfad29d566===../../images/album_vegueta_courtyards.jpg|||298e72d41699da5f===../../images/album_agaete_cliffs.jpg|||d495913a9e636bfe===../../images/album_guayadeque_caves.jpg">
+  <script data-stitch-original-script="95ddb396234dd9df===../../images/hero_caldera_panorama.jpg|||92ef8376ab467582===../../images/album_maspalomas_dunes.jpg|||9e96c8062b3e174a===../../images/album_vegueta_courtyards.jpg|||dbebc0e8e665e999===../../images/album_agaete_cliffs.jpg|||6f320a284fb12bed===../../images/album_guayadeque_caves.jpg">
     (function () {
       var html = document.documentElement;
       var themeToggle = document.getElementById('theme-toggle');
@@ -359,31 +349,31 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var slides = [
         {
           kicker: '01 / 05 · TEJEDA CALDERA',
-          src: 'https://lh3.googleusercontent.com/aida/ALJJyrDQkQMeLIXqgXnO3TGyLxuH5RmzxxozTM77aa8y3JNVNhBmKaf8Tjfm16KtM1cMAzwD1LcuwaIOaZLzWrrfGWX6LuLG9wACzk_POumRTJaqSpY2JYMn_jgKYTLpS2rhj_rxY1xvlVZvFLUre4carRR1nagI4hvWKKmtqkwEDW1kdqwZ7-lAXjKYibFUeNKV93-W0j0K8CNw9EK8n1ipGblGauFiKcFbtxv9a6iFAy7C4W5SRvU33BKh5ozb5PTK',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrD_i7IN-MsUyclLRyyVUjhZ43hFtYLawypiyfcaf7mWk-Vuvdd047Q0dEFkhClmxyrkoWruGNOrOB3g_hhCIGpqg2GNxxaVbhIwPSgSf7oCjD3agDDdSCfRGYQ8yz5JM6ncVGVppJaMs4DKy7n2JlhQvp3JA90Y7op4IbjT42-cWMLJAVuCSrJS7zPeTa4d70F5UujiP9H5fS6hN5RTpA0EIzh0sY5McU9NPm6ceZ-6hG0h02kEdKa-4tw78nMe',
           alt: 'Volcanic caldera ridges and Canary pine forest above morning cloud inversion in Gran Canaria',
           caption: 'Volcanic ridges, ancient pine forests, Atlantic dunes, and carved stone courtyards—a 268-photograph introduction to the island across 24 curated albums.'
         },
         {
           kicker: '02 / 05 · MASPALOMAS DUNES',
-          src: 'https://lh3.googleusercontent.com/aida/ALJJyrAf2ZQUPcS2LYMXDtNbKz40IzJAquCLReALZ9gZhKkoVHyEiZphC__cj0B7rKSWefAf-iCd9rkNwQRiEh2hn5z9Z_9ppTNAnuiD_Z7ljoqBgzXJmY5iv0HpHQNeHVQaoqFNTn5KiTaz5Nu2VVrmlJYoFvbLOXQR6Vkj7ObQE0IYIBhIs3D6ZC-DxL9x8xwFe69JevS1f_iD0nIgxNm_QIyRzg3PJmVP8ofgaxMH_aPrnvAkkvJStp6iS6Vt7BaL',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrBJRyZH2_27Rm3TFZHAo0uRJQnpXP9nXqAcOKVAV0u4IAs1w6kFxWwek0VxhtQ7ZeBfWxdGtvzUJS8ShDpL8d0YzStat5M1UKaE_tyOKvdaY0UTEIW8o0gYbvNkVGTqKyKaoEsb76aEycIX_-KesBO3ZDgAvBZHgwcIpnjebvfVPThVDkByFt4NOrSkMzWYx9BVjRb0V8HY0qB4R_gwzQtCNMlTtZk2wvgMMHnJIpYC_x2P63BbyQB8RIcOaEK7',
           alt: 'Golden wind-sculpted Maspalomas sand dunes meeting the Atlantic Ocean at dawn',
           caption: 'Wind-sculpted golden sand ridges meeting the deep Atlantic tide at first light along Gran Canaria’s southern shore.'
         },
         {
           kicker: '03 / 05 · VEGUETA, LAS PALMAS',
-          src: 'https://lh3.googleusercontent.com/aida/ALJJyrBaq6ONcGSB60bRdae4cJV01hEGvksZrC1XfltbDU2x7Dx57pGjsV1Fy7ZV6KszQ5N4Gl2ewTx6LPboRwb5bw2jSo9jc7IjdxPTJMxozUHyveI-3oKJbn4SGDZDdtmV36n2C4vMZA6hdBcjHEsiLyr-nfqZziGN83ioX53UD9XflkRaN9vlZGF02ziCt46dImRIoCSYIgNBJrdIG2QAbDBsWLrPmEMNl1aUO_zq9zRdxMKJzOF4hGhYq0tT1ZxTcCU',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrCY5KheySxD6VFO_vYR0lCEI42MRfCgGSloRhZLv8p7DqRu13l0Ntm193mHQz-HK6_KQBOhnrVhyC6wnQcsTj6FClCqNadlzOmBdjzntDeB-B6Vi2PQxLQ1vONPyyT-yefpOZjj0ijof9tjdGKkfDcRvyxJCztNRqHrRJO77Va4aiPLqBqMKKHLEYes36raf1vQmA-jp8A9BDZm84NRlJp24pZcPk59WUNNeXjESSO6weEB9RY6-81LWeCON2xmnF0',
           alt: 'Historic Vegueta courtyard with carved Canary pine balcony and volcanic stone arches',
           caption: 'Carved Canary pine balconies and quiet volcanic stone courtyards preserved inside the historic quarter of Las Palmas.'
         },
         {
           kicker: '04 / 05 · AGAETE SEA CLIFFS',
-          src: 'https://lh3.googleusercontent.com/aida/ALJJyrAXCQ5xHwfYwQnDTncz5wtZl6k5Fh9tu2eJZQMp0NmbWqoyPtKtZgoWPU9pkYZ-LGRlAtvkW-r-AFhYyGEbd-lTeLr2VMaB6otq_62cgt9dR1WVrMOHkz7-uysIc40u64YI_va5Yh9Mk3r7XARWGjHb1IiYLb3UNOVBx1eyhHwalFQACa4AkEdCh6eL38-ROJHrFURbzTdF3JanhQl8OpDkhLP4lPLSyyfcJhhC0x41poF-vYP0L3OsgDiKuA',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrCSnsvVnc_BAk8T4KqwacLsWYnM_oxgXsg1YwK4objaayFPEa0hJnCsBs63eyz-__iMigDRw9cGSjXmBWOuqouGbufJfRd1InnfYo8zWPVQnVse2dol7LLDAz9BzNfw_n1v_KRW2oEUMt71ClcWK3LxhljMAiX6Bj4gzjKK_mjWyoLI9JZyXgQswibGIUpgP88EnqSabTMtnhBuMoPPNO43L3zrYpWw7jJsPuPruK89Fy-xU4975O4YUg0bvg',
           alt: 'Dark volcanic sea cliffs and natural Atlantic rock pools at Agaete',
           caption: 'Sheer northwestern basalt walls and natural saltwater pools carved by Atlantic swell along the Agaete coast.'
         },
         {
           kicker: '05 / 05 · BARRANCO DE GUAYADEQUE',
-          src: 'https://lh3.googleusercontent.com/aida/ALJJyrByEIcPltvZ0g9fIyZ8-oZSrl6zconRdrQZCVsXawU4ZU3GKwzpbmu8ex9KtnZZw2-Vk5suUX5KfZJm9P4we5HSthDo59xo8-4Ax6UoLz8oqMftnFON5DDtpllbtbLH54EH45mfa1nFhSOnEAlpl4sxuVmiH4SLqVfSQGOrYM4Evplf0AfZdzTEAzxYifVL3QZvL3p_d3a-hULtG-JOCJCyFM30Df_QZBryfa8hpyHY2HUKvdOGi6JS5RPTy_0o',
+          src: 'https://lh3.googleusercontent.com/aida/ALJJyrCk_OOjdobqAmH3sR6onXbSprnVyWnv31g11DCAIE0tFp3IZ2leE6A9a0FgEojrr_S1oc3_IKXhKBNxWK541lV5RibqBYRBKohE_gH3kgChewpnz0WIKNmOCUFysA_EYOgiLvJbK8QIj6FmGFsrCRKIw2RQmZCznYcZSNW1nF0MN0q_hpUeKbWntwXU-4oQ1D0eHL1WBlGhw7pMV9_qkUl0hRT0jHC5EF7E23KXB1AnYvKD4m5hpJEWXWP_W3dp',
           alt: 'Whitewashed cave dwellings carved into volcanic cliffside in Barranco de Guayadeque',
           caption: 'Living troglodyte dwellings whitewashed into steep volcanic rock walls along the ancient ravine of Guayadeque.'
         }
@@ -400,8 +390,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var s = slides[currentSlide];
         imgEl.src = s.src;
         imgEl.alt = s.alt;
-        kickerEl.textContent = s.kicker;
-        captionEl.textContent = s.caption;
+        if (kickerEl) kickerEl.textContent = s.kicker;
+        if (captionEl) captionEl.textContent = s.caption;
 
         tabs.forEach(function (tab, i) {
           var active = i === currentSlide;

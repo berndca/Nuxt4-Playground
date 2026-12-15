@@ -12,6 +12,7 @@ ui.setAlbum(null)
 
 <template>
   <GalleryPhotoBrowser
+    v-if="shell.gallery.value"
     :gallery="shell.gallery.value"
     :result="shell.result.value"
     :is-wide="shell.isWide.value"
@@ -20,3 +21,4 @@ ui.setAlbum(null)
     @clear-all="shell.clearAll"
   />
 </template>
+

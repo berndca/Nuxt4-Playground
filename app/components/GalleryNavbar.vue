@@ -12,6 +12,26 @@ const props = defineProps<{
   detailsOpen: boolean
 }>()
 
+const router = useRouter()
+
+function selectView(value: (typeof viewOptions)[number]['value']) {
+  if (value === 'albums') {
+    void router.push('/album')
+    return
+  }
+  ui.setView(value)
+  if (props.view === 'albums') {
+    void router.push('/')
+  }
+}
+
+function goHome() {
+  if (props.view === 'albums') {
+    ui.setText('')
+  }
+  void router.push('/')
+}
+
 defineEmits<{ toggleFilters: []; toggleDetails: [] }>()
 
 interface ToolbarMenu {
@@ -30,7 +50,7 @@ const menus = computed<ToolbarMenu[]>(() => [
       label: option.label,
       type: 'checkbox' as const,
       checked: option.value === props.view,
-      onSelect: () => ui.setView(option.value),
+      onSelect: () => selectView(option.value),
     })),
   },
   ...(props.view === 'albums'
@@ -70,20 +90,17 @@ const themeLabel = computed(() => `Switch to ${nextMode.value} mode`)
 
 const GROUP_LABELS: Record<GroupBy, string> = {
   none: 'None', day: 'Day', week: 'Week', month: 'Month', year: 'Year',
-  author: 'Photographer', camera: 'Camera', continent: 'Continent', country: 'Country', region: 'Region', city: 'City',
+  author: 'Photographer', camera: 'Camera',
+  continent: 'Continent', country: 'Country', region: 'Region', province: 'Province', place: 'Place',
 }
+
+
 
 const FIELD = 'min-h-11 min-w-0 rounded-md border border-neutral-200 bg-neutral-50 text-base text-neutral-900 focus-visible:outline-2 focus-visible:outline-primary md:min-h-9 md:text-sm dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100'
 const ICON_BUTTON = 'relative inline-grid size-11 shrink-0 place-items-center rounded-md text-neutral-600 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-blue-50 aria-expanded:text-blue-700 md:size-9 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:aria-expanded:bg-blue-950 dark:aria-expanded:text-blue-200'
 
 const inputValue = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value
-function goHome() {
-  if (props.view === 'albums') {
-    ui.setText('')
-    ui.setView('grid')
-  }
-  ui.setAlbum(null)
-}
+
 const viewOptions = [
   { value: 'grid', label: 'Square grid', short: 'Grid' },
   { value: 'masonry', label: 'Masonry', short: 'Masonry' },

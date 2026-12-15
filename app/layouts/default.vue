@@ -157,24 +157,27 @@ provide('galleryShell', {
         @clear-all="clearAll"
       />
     </header>
+    
+<!-- In app/layouts/default.vue -->
+<div v-if="loading" class="grid flex-1 place-items-center text-neutral-500">Loading…</div>
 
-    <div v-if="loading" class="grid flex-1 place-items-center text-neutral-500">Loading…</div>
+<div v-else-if="error" class="grid flex-1 place-items-center p-6 text-center">
+  <div>
+    <p class="mb-3">The gallery could not be loaded.</p>
+    <button
+      type="button"
+      class="rounded border border-neutral-300 px-1.5 py-0.5 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+      @click="refresh()"
+    >
+      Try again
+    </button>
+  </div>
+</div>
 
-    <div v-else-if="error" class="grid flex-1 place-items-center p-6 text-center">
-      <div>
-        <p class="mb-3">The gallery could not be loaded.</p>
-        <button
-          type="button"
-          class="rounded border border-neutral-300 px-1.5 py-0.5 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
-          @click="refresh()"
-        >
-          Try again
-        </button>
-      </div>
-    </div>
+<!-- Always mounted so <NuxtPage /> renders immediately; hidden via v-show until gallery is ready -->
+<main v-show="!loading && !error && gallery" class="flex min-h-0 flex-1">
+  <slot />
+</main>
 
-    <main v-else-if="gallery" class="flex min-h-0 flex-1">
-      <slot />
-    </main>
   </div>
 </template>

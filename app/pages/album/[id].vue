@@ -32,7 +32,7 @@ watchEffect(() => {
   </div>
 
   <GalleryPhotoBrowser
-    v-else
+    v-else-if="shell.gallery.value"
     :gallery="shell.gallery.value"
     :result="shell.result.value"
     :is-wide="shell.isWide.value"

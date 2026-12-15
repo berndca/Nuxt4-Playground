@@ -9,16 +9,17 @@ import { defaultState, type ShareableState, type ViewMode } from '../utils/urlSt
 
 /**
  * All UI state. Two kinds:
- *  - shareable: what the user is looking at (album, filters, view, selected photo ...). Mirrored to the URL
- *    by useUrlSync(), so links, reload and the back button work.
+ *  - shareable: query-mirrored view state (filters, view, selected photo ...). Mirrored to URL query params
+ *    by useUrlSync(), while the active album comes from the route (/ vs /album/:id).
  *  - prefs: per-browser settings (tile zoom, slideshow delay, sidebar, slideshow meta). Kept in localStorage.
- * The store holds no photo data; that lives in the manifest / Gallery.
  */
 export const useUiStore = defineStore('ui', () => {
   const d = defaultState()
 
-  // ---- shareable state ---------------------------------------------------
-  const albumId = ref<string | null>(d.albumId)
+  // ---- route-driven scope ------------------------------------------------
+  const albumId = ref<string | null>(null)
+
+  // ---- shareable query state ---------------------------------------------
   const recursive = ref(d.recursive)
   const text = ref(d.text)
   const filters = ref<Filters>({ ...d.filters })
@@ -28,7 +29,6 @@ export const useUiStore = defineStore('ui', () => {
   const photoId = ref<string | null>(d.photoId)
 
   const shareable = computed<ShareableState>(() => ({
-    albumId: albumId.value,
     recursive: recursive.value,
     text: text.value,
     filters: filters.value,
@@ -50,9 +50,8 @@ export const useUiStore = defineStore('ui', () => {
 
   const hasActiveFilters = computed(() => Object.keys(filters.value).length > 0)
 
-  /** Replace all shareable state at once (used when the URL changes). */
+  /** Replace all query-shareable state at once (used when URL query params change). */
   function applyShareable(s: ShareableState) {
-    albumId.value = s.albumId
     recursive.value = s.recursive
     text.value = s.text
     filters.value = { ...s.filters }
@@ -62,7 +61,7 @@ export const useUiStore = defineStore('ui', () => {
     photoId.value = s.photoId
   }
 
-  /** Navigate to an album (or to "all photos" with null). The selected photo belongs to the old view, so it is cleared. */
+  /** Set active album scope from the route (or null for "all photos"). Clears selected photo when switching albums. */
   function setAlbum(id: string | null) {
     if (id === albumId.value) return
     albumId.value = id
@@ -79,7 +78,7 @@ export const useUiStore = defineStore('ui', () => {
 
   // ---- per-browser preferences -------------------------------------------
   const prefs = useLocalStorage<Prefs>('gallery.prefs', DEFAULT_PREFS, { mergeDefaults: true })
-  prefs.value = sanitizePrefs(prefs.value) // repair anything stale or hand-edited
+  prefs.value = sanitizePrefs(prefs.value)
 
   const tileZoom = computed(() => prefs.value.tileZoom)
   const carouselDelay = computed(() => prefs.value.carouselDelay)
@@ -92,7 +91,7 @@ export const useUiStore = defineStore('ui', () => {
   function toggleSidebar() { updatePrefs({ sidebarOpen: !prefs.value.sidebarOpen }) }
 
   return {
-    // shareable
+    // shareable & route scope
     albumId, recursive, text, filters, groupBy, sort, view, photoId,
     shareable, query, hasActiveFilters,
     applyShareable, setAlbum, setRecursive, setText, setFilters, clearFilters,

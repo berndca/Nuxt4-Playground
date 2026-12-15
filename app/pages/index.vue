@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { useUiStore } from '../stores/ui'
 
 definePageMeta({ key: 'photo-browser' })
 
-const ui = useUiStore()
 const shell = inject<any>('galleryShell')!
 
-ui.setAlbum(null)
 </script>
 
 <template>

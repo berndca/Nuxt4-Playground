@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import { computed, inject, watchEffect } from 'vue'
-import { useUiStore } from '../../stores/ui'
+import { computed, inject } from 'vue'
 
-definePageMeta({ key: 'photo-browser' })
-
-const ui = useUiStore()
+const route = useRoute()
 const shell = inject<any>('galleryShell')!
 
-const route = useRoute('album-id')
-const albumId = computed(() => String(route.params.id))
-const albumMissing = computed(
-  () => !!shell.gallery.value && !shell.gallery.value.albums.has(albumId.value),
+const albumId = computed(() =>
+  'id' in route.params && typeof route.params.id === 'string'
+    ? route.params.id
+    : null,
 )
 
-watchEffect(() => {
-  ui.setAlbum(albumId.value)
-})
+const albumMissing = computed(
+  () =>
+    !!shell.gallery.value &&
+    albumId.value !== null &&
+    !shell.gallery.value.albums.has(albumId.value),
+)
 </script>
+
 
 <template>
   <div v-if="albumMissing" class="grid flex-1 place-items-center text-center">

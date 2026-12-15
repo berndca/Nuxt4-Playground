@@ -25,6 +25,13 @@ const activeAlbumId = computed(() =>
     : null,
 )
 
+watch(
+  activeAlbumId,
+  id => {
+    ui.setAlbum(id)
+  },
+  { immediate: true },
+)
 
 const view = computed(() =>
   isAlbumsIndex.value
@@ -157,7 +164,7 @@ provide('galleryShell', {
         @clear-all="clearAll"
       />
     </header>
-    
+
 <!-- In app/layouts/default.vue -->
 <div v-if="loading" class="grid flex-1 place-items-center text-neutral-500">Loading…</div>
 

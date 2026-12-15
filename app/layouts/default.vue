@@ -101,7 +101,7 @@ provide('galleryShell', {
 <template>
   <div class="flex h-dvh flex-col bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
     <header class="sticky top-0 z-30 shrink-0 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
-      <GalleryNavbar
+      <Navbar
         :view="view"
         :filters-open="filtersOpen"
         :filter-count="filterCount"

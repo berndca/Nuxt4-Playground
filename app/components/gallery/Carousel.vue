@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useDocumentVisibility } from '@vueuse/core'
-import { useUiStore } from '../stores/ui'
-import type { ImageConfig, Photo } from '../types/manifest'
-import { imageUrl, previewVariant } from '../utils/images'
-import { stepPhotoId } from '../utils/nav'
-import { CAROUSEL_DELAY } from '../utils/prefs'
+import { useUiStore } from '../../stores/ui'
+import type { ImageConfig, Photo } from '../../types/manifest'
+import { imageUrl, previewVariant } from '../../utils/images'
+import { stepPhotoId } from '../../utils/nav'
+import { CAROUSEL_DELAY } from '../../utils/prefs'
 
 const props = defineProps<{ photos: Photo[]; images: ImageConfig }>()
 const ui = useUiStore()

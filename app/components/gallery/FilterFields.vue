@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useUiStore } from '../stores/ui'
-import type { LocationOption, PersonOption } from '../utils/facets'
+import { useUiStore } from '../../stores/ui'
+import type { LocationOption, PersonOption } from '../../utils/facets'
 
 const props = defineProps<{
   locations: LocationOption[]

@@ -74,7 +74,7 @@ watch(
 const selected = computed(() => props.result.photos.find(p => p.id === ui.photoId) ?? null)
 
 function goToAlbum(id: string) {
-  router.push(`/albums/${id}`)
+  router.push(`/album/${id}`)
 }
 </script>
 

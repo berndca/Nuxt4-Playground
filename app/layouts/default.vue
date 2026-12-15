@@ -18,7 +18,7 @@ const loading = computed(() => !manifest.value && !error.value)
 
 const LINK_CLASS = 'rounded px-1.5 py-0.5 hover:bg-neutral-100 dark:hover:bg-neutral-800'
 
-const isAlbumsIndex = computed(() => route.path === '/albums')
+const isAlbumsIndex = computed(() => route.path === '/album')
 const activeAlbumId = computed(() =>
   'id' in route.params && typeof route.params.id === 'string'
     ? route.params.id
@@ -116,7 +116,7 @@ provide('galleryShell', {
           <template v-if="isAlbumsIndex || activeAlbumId">
             <span class="text-neutral-500" aria-hidden="true">›</span>
             <NuxtLink
-              to="/albums"
+              to="/album"
               :class="[LINK_CLASS, isAlbumsIndex ? 'font-semibold' : '']"
               :aria-current="isAlbumsIndex ? 'page' : undefined"
             >
@@ -127,7 +127,7 @@ provide('galleryShell', {
           <template v-for="a in crumbs" :key="a.id">
             <span class="text-neutral-500" aria-hidden="true">›</span>
             <NuxtLink
-              :to="`/albums/${a.id}`"
+              :to="`/album/${a.id}`"
               :class="[LINK_CLASS, a.id === activeAlbumId ? 'font-semibold' : '']"
               :aria-current="a.id === activeAlbumId ? 'page' : undefined"
             >

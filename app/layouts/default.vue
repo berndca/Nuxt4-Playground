@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
 import { albumPath } from '../utils/normalize'
 import { buildAlbumCards, filterAlbumCards } from '../utils/albums'
@@ -86,7 +86,7 @@ function clearAll() {
 }
 
 // Share computed gallery state with child pages
-provide('galleryShell', {
+provideGalleryShell({
   gallery,
   result,
   visibleAlbums,

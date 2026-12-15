@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { inject } from 'vue'
 import { imageUrl, tileVariant } from '../../utils/images'
 import type { PhotoRec } from '../../utils/normalize'
 import { useUiStore } from '../../stores/ui'
 
 const ui = useUiStore()
-const shell = inject<any>('galleryShell')!
+const shell = useGalleryShell()
 
 function thumb(p: PhotoRec): string {
   const images = shell.gallery.value?.manifest.images
   return images ? imageUrl(images, p, tileVariant(images, ui.tileZoom)) : ''
 }
 </script>
+
 
 <template>
   <section class="min-w-0 flex-1 overflow-y-auto p-3" aria-label="Albums">

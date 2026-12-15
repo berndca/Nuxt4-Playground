@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
+import { computed } from 'vue'
 
 const route = useRoute()
-const shell = inject<any>('galleryShell')!
+const shell = useGalleryShell()
 
 const albumId = computed(() =>
   'id' in route.params && typeof route.params.id === 'string'

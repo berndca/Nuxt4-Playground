@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import { inject } from 'vue'
-
-definePageMeta({ key: 'photo-browser' })
-
-const shell = inject<any>('galleryShell')!
-
+const shell = useGalleryShell()
 </script>
 
 <template>
@@ -18,4 +13,3 @@ const shell = inject<any>('galleryShell')!
     @clear-all="shell.clearAll"
   />
 </template>
-

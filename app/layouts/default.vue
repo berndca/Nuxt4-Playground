@@ -148,7 +148,7 @@ provideGalleryShell({
           </template>
         </nav>
 
-        <span class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">
+<span v-if="route.name !== 'slug'" class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">
           {{
             isAlbumsIndex
               ? `${visibleAlbums.length} of ${albumCards.length} albums`
@@ -161,7 +161,7 @@ provideGalleryShell({
         v-model:open="filtersOpen"
         :gallery="gallery"
         :is-wide="isWide"
-        :disabled="isAlbumsIndex"
+        :disabled="isAlbumsIndex || route.name === 'slug'"
         :filtered-count="result.photos.length"
         :scope-count="result.scopeCount"
         :has-active-filters="filtersOrSearchActive"

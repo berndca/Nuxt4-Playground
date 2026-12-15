@@ -1,13 +1,7 @@
 import { inject, provide, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import type { AlbumCard } from '../utils/albums'
-import type { Group } from '../utils/group'
-import type { Gallery, PhotoRec } from '../utils/normalize'
-
-export interface GalleryResult {
-  photos: PhotoRec[]
-  groups: Group[]
-  scopeCount: number
-}
+import type { Gallery } from '../utils/normalize'
+import type { GalleryResult } from '../utils/query'
 
 export interface GalleryShellContext {
   gallery: ComputedRef<Gallery | null>

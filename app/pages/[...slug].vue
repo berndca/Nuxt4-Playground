@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { dateRange, locationOptions, personOptions } from '../utils/facets'
 import { formatCreated, formatGroupTitle } from '../utils/format'
 import { imageUrl, previewVariant, tileVariant } from '../utils/images'
 import { stepPhotoId } from '../utils/nav'
@@ -29,37 +28,14 @@ const BUTTON = 'rounded px-1.5 py-0.5 hover:bg-neutral-100 dark:hover:bg-neutral
 const TILE_MIN_PX = [80, 110, 150, 200, 260, 340] as const // minimum tile width per zoom step 1..6
 
 // ---- header controls -------------------------------------------------------
-const locations = computed(() => (gallery.value ? locationOptions(gallery.value) : []))
-const people = computed(() => (gallery.value ? personOptions(gallery.value) : []))
-const range = computed(() => (gallery.value ? dateRange(gallery.value) : null))
 const filtersOrSearchActive = computed(() => ui.hasActiveFilters || ui.text.trim() !== '')
 const filterCount = computed(() => {
   const { dateFrom, dateTo, locations, people } = ui.filters
   return Number(!!(dateFrom || dateTo)) + Number(!!locations?.length) + Number(!!people?.length)
 })
-const filtersDrawer = ref<HTMLDialogElement>()
+// const filtersDrawer = ref<HTMLDialogElement>()
 const filtersOpen = ref(false)
 const isWide = useMediaQuery('(min-width: 48rem)') // Tailwind md
-
-function toggleFilters() {
-  if (isWide.value) {
-    filtersOpen.value = !filtersOpen.value
-    return
-  }
-  if (filtersOpen.value) {
-    closeFilters()
-    return
-  }
-  const drawer = filtersDrawer.value
-  if (!drawer || drawer.open) return
-  drawer.showModal()
-  filtersOpen.value = true
-}
-function closeFilters() {
-  filtersDrawer.value?.close()
-  filtersOpen.value = false
-}
-watch(isWide, closeFilters)
 
 const mobileDetailsOpen = ref(false)
 const detailsOpen = computed(() => view.value !== 'carousel' && view.value !== 'albums' && (isWide.value ? ui.sidebarOpen : mobileDetailsOpen.value))
@@ -72,7 +48,6 @@ const view = computed(() => ui.view === 'carousel' || ui.view === 'masonry' || u
 const carouselPhotos = computed(() => result.value.groups.flatMap(group => group.photos))
 const albumCards = computed(() => gallery.value ? buildAlbumCards(gallery.value) : [])
 const visibleAlbums = computed(() => filterAlbumCards(albumCards.value, ui.text))
-watch(view, mode => { if (mode === 'albums') closeFilters() })
 
 function openAlbum(id: string) {
   ui.setAlbum(id)
@@ -137,21 +112,6 @@ watch(
 
 // ---- details sidebar -----------------------------------------------------------
 const selected = computed(() => result.value.photos.find(p => p.id === ui.photoId) ?? null)
-const detail = computed(() => {
-  const g = gallery.value
-  const p = selected.value
-  if (!g || !p) return null
-  return {
-    photo: p,
-    src: imageUrl(g.manifest.images, p, previewVariant(g.manifest.images)),
-    created: formatCreated(p.created),
-    places: [...p.locChain].reverse().map(id => locationLabel(g.locations.get(id)!)), // root -> own location
-    people: (p.people ?? []).map(id => g.people.get(id)?.name).filter((n): n is string => !!n),
-    camera: g.cameras.get(p.cam)?.model ?? null,
-    owner: p.owner !== undefined ? (g.people.get(p.owner)?.name ?? null) : null,
-    albums: (g.albumsOfPhoto.get(p.id) ?? []).map(id => ({ id, title: g.albums.get(id)?.title ?? id })),
-  }
-})
 </script>
 
 <template>
@@ -162,12 +122,17 @@ const detail = computed(() => {
         :filters-open="filtersOpen"
         :filter-count="filterCount"
         :details-open="detailsOpen"
-        @toggle-filters="toggleFilters"
+        @toggle-filters="filtersOpen = !filtersOpen"
         @toggle-details="toggleDetails"
       />
       <div class="flex items-center gap-2 px-3 py-1.5">
         <nav class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-sm whitespace-nowrap" aria-label="Album path">
-          <button type="button" :class="[BUTTON, ui.albumId === null && view !== 'albums' ? 'font-semibold' : '']" :aria-current="ui.albumId === null && view !== 'albums' ? 'page' : undefined" @click="showAllPhotos">
+          <button
+            type="button"
+            :class="[BUTTON, ui.albumId === null && view !== 'albums' ? 'font-semibold' : '']"
+            :aria-current="ui.albumId === null && view !== 'albums' ? 'page' : undefined"
+            @click="showAllPhotos"
+          >
             All Photos
           </button>
           <template v-if="view === 'albums'">
@@ -176,66 +141,33 @@ const detail = computed(() => {
           </template>
           <template v-for="a in view === 'albums' ? [] : crumbs" :key="a.id">
             <span class="text-neutral-500" aria-hidden="true">›</span>
-            <button type="button" :class="[BUTTON, a.id === ui.albumId ? 'font-semibold' : '']" :aria-current="a.id === ui.albumId ? 'page' : undefined" @click="ui.setAlbum(a.id)">
+            <button
+              type="button"
+              :class="[BUTTON, a.id === ui.albumId ? 'font-semibold' : '']"
+              :aria-current="a.id === ui.albumId ? 'page' : undefined"
+              @click="ui.setAlbum(a.id)"
+            >
               {{ a.title }}
             </button>
           </template>
         </nav>
-        <span class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">{{ view === 'albums' ? `${visibleAlbums.length} of ${albumCards.length} albums` : `${result.photos.length} of ${result.scopeCount}` }}</span>
+        <span class="shrink-0 text-xs whitespace-nowrap text-neutral-600 md:text-sm dark:text-neutral-300">
+          {{ view === 'albums' ? `${visibleAlbums.length} of ${albumCards.length} albums` : `${result.photos.length} of ${result.scopeCount}` }}
+        </span>
       </div>
-      <section
-        v-if="view !== 'albums' && isWide && filtersOpen"
-        aria-label="Photo filters"
-        class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
-      >
-        <GalleryFilterFields :locations="locations" :people="people" :range="range">
-          <button v-if="filtersOrSearchActive" type="button" :class="[BUTTON, 'underline']" @click="clearAll">
-            {{ ui.text.trim() ? 'Clear search and filters' : 'Clear filters' }}
-          </button>
-        </GalleryFilterFields>
-      </section>
-    </header>
 
-    <dialog
-      id="gallery-filters"
-      ref="filtersDrawer"
-      aria-labelledby="gallery-filters-title"
-      class="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none overflow-hidden rounded-t-2xl bg-white p-0 text-neutral-900 backdrop:bg-black/55 dark:bg-neutral-950 dark:text-neutral-100"
-      @close="filtersOpen = false"
-      @click.self="closeFilters"
-    >
-      <div class="flex max-h-[85dvh] flex-col">
-        <div class="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-1 dark:border-neutral-800">
-          <div>
-            <h2 id="gallery-filters-title">Filters</h2>
-            <p aria-live="polite" class="text-xs text-neutral-600 dark:text-neutral-300">{{ result.photos.length }} of {{ result.scopeCount }} photos</p>
-          </div>
-          <button type="button" aria-label="Close filters" autofocus class="grid size-11 place-items-center rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800" @click="closeFilters">
-            <AppIcon name="x" class="size-5" />
-          </button>
-        </div>
-        <div class="grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 text-sm">
-          <GalleryFilterFields
-            v-if="!isWide && filtersOpen"
-            :locations="locations"
-            :people="people"
-            :range="range"
-            stacked
-          />
-        </div>
-        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-sm dark:border-neutral-800">
-          <button
-            type="button"
-            :disabled="!filtersOrSearchActive"
-            class="min-h-11 rounded px-2 underline disabled:opacity-50"
-            @click="clearAll"
-          >
-            {{ ui.text.trim() ? 'Clear search and filters' : 'Clear filters' }}
-          </button>
-          <button type="button" class="min-h-11 rounded-lg bg-primary px-4 font-semibold text-white" @click="closeFilters">Done</button>
-        </div>
-      </div>
-    </dialog>
+      <GalleryFilterDrawer
+        v-model:open="filtersOpen"
+        :gallery="gallery"
+        :is-wide="isWide"
+        :disabled="view === 'albums'"
+        :filtered-count="result.photos.length"
+        :scope-count="result.scopeCount"
+        :has-active-filters="filtersOrSearchActive"
+        :has-search-text="ui.text.trim() !== ''"
+        @clear-all="clearAll"
+      />
+    </header>
 
     <div v-if="loading" class="grid flex-1 place-items-center text-neutral-500">Loading…</div>
 
@@ -339,51 +271,14 @@ const detail = computed(() => {
         </template>
       </section>
 
-      <aside
-        v-if="detailsOpen"
-        class="w-full min-w-0 shrink-0 overflow-y-auto p-3 md:w-80 md:border-l md:border-neutral-200 dark:md:border-neutral-800"
-        aria-label="Photo details"
-      >
-        <p v-if="!detail" class="text-sm text-neutral-500">Select a photo to see its details.</p>
-        <div v-else class="space-y-3 text-sm">
-          <img :src="detail.src" :alt="detail.photo.caption ?? ''" class="w-full rounded" />
-          <h2 v-if="detail.photo.caption" class="text-base font-semibold">{{ detail.photo.caption }}</h2>
-          <dl class="space-y-2">
-            <div>
-              <dt class="text-xs text-neutral-500">Taken</dt>
-              <dd>{{ detail.created }}</dd>
-            </div>
-            <div v-if="detail.places.length">
-              <dt class="text-xs text-neutral-500">Place</dt>
-              <dd>{{ detail.places.join(' › ') }}</dd>
-            </div>
-            <div v-if="detail.people.length">
-              <dt class="text-xs text-neutral-500">People</dt>
-              <dd>{{ detail.people.join(', ') }}</dd>
-            </div>
-            <div v-if="detail.camera">
-              <dt class="text-xs text-neutral-500">Camera</dt>
-              <dd>{{ detail.camera }}<template v-if="detail.owner"> · {{ detail.owner }}</template></dd>
-            </div>
-            <div>
-              <dt class="text-xs text-neutral-500">Size</dt>
-              <dd>{{ detail.photo.w }} × {{ detail.photo.h }}</dd>
-            </div>
-            <div v-if="detail.albums.length">
-              <dt class="text-xs text-neutral-500">Albums</dt>
-              <dd class="flex flex-wrap gap-1">
-                <button v-for="a in detail.albums" :key="a.id" type="button" :class="[BUTTON, 'underline']" @click="ui.setAlbum(a.id)">
-                  {{ a.title }}
-                </button>
-              </dd>
-            </div>
-            <div v-if="detail.photo.desc">
-              <dt class="text-xs text-neutral-500">Description</dt>
-              <dd class="wrap-break-word whitespace-pre-wrap">{{ detail.photo.desc }}</dd>
-            </div>
-          </dl>
-        </div>
-      </aside>
+<GalleryPhotoDetailsSidebar
+  v-if="detailsOpen"
+  :gallery="gallery"
+  :photo="selected"
+  @select-album="ui.setAlbum"
+/>
+
+
       </template>
     </main>
   </div>

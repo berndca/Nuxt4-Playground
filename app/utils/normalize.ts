@@ -1,5 +1,6 @@
 import type { Album, Camera, Location, Manifest, Person, Photo } from '../types/manifest'
 
+
 /** A manifest photo plus fields derived once at load time. */
 export interface PhotoRec extends Photo {
   ts: number        // created as a sortable number (naive time treated as UTC; never shown)

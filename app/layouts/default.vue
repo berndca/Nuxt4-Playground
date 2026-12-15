@@ -85,6 +85,11 @@ function clearAll() {
   ui.setText('')
 }
 
+// Inside app/layouts/default.vue <script setup>
+useHead({
+  titleTemplate: (title) => (title ? `${title} · Bernd's Gallery` : "Bernd's Gallery"),
+})
+
 // Share computed gallery state with child pages
 provideGalleryShell({
   gallery,

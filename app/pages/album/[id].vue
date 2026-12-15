@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { imageUrl, previewVariant } from '../../utils/images'
 
 const route = useRoute()
 const shell = useGalleryShell()
@@ -10,12 +11,35 @@ const albumId = computed(() =>
     : null,
 )
 
-const albumMissing = computed(
-  () =>
-    !!shell.gallery.value &&
-    albumId.value !== null &&
-    !shell.gallery.value.albums.has(albumId.value),
+const album = computed(() =>
+  shell.gallery.value && albumId.value
+    ? (shell.gallery.value.albums.get(albumId.value) ?? null)
+    : null,
 )
+
+const albumMissing = computed(
+  () => !!shell.gallery.value && albumId.value !== null && !album.value,
+)
+
+const coverImage = computed(() => {
+  const g = shell.gallery.value
+  const a = album.value
+  if (!g || !a) return undefined
+  const coverId = a.cover ?? a.photos[0]
+  const photo = coverId ? g.photoById.get(coverId) : undefined
+  return photo ? imageUrl(g.manifest.images, photo, previewVariant(g.manifest.images)) : undefined
+})
+
+useSeoMeta({
+  title: () => (albumMissing.value ? 'Album Not Found' : (album.value?.title ?? 'Album')),
+  description: () =>
+    album.value?.description ||
+    (album.value ? `${album.value.photos.length} photos in ${album.value.title}.` : undefined),
+  ogTitle: () => album.value?.title ?? "Bernd's Gallery",
+  ogDescription: () => album.value?.description || undefined,
+  ogImage: () => coverImage.value,
+})
+
 </script>
 
 

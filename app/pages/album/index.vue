@@ -6,6 +6,14 @@ import { useUiStore } from '../../stores/ui'
 const ui = useUiStore()
 const shell = useGalleryShell()
 
+useSeoMeta({
+  title: 'Albums',
+  description: () =>
+    shell.gallery.value
+      ? `Explore ${shell.albumCards.value.length} photo albums in Bernd's Gallery.`
+      : "Explore photo albums in Bernd's Gallery.",
+})
+
 function thumb(p: PhotoRec): string {
   const images = shell.gallery.value?.manifest.images
   return images ? imageUrl(images, p, tileVariant(images, ui.tileZoom)) : ''

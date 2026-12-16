@@ -190,6 +190,7 @@ provideGalleryShell({
 <main v-show="!loading && !error && gallery" class="flex min-h-0 flex-1">
   <slot />
 </main>
+    <AppFooter />
 
   </div>
 </template>

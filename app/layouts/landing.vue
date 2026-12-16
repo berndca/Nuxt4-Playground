@@ -27,9 +27,9 @@ function isActive(to: string): boolean {
 </script>
 
 <template>
-  <div id="top" class="min-h-dvh bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
+  <div id="top" class="flex min-h-dvh flex-col bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface">
     <header class="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface dark:border-dark-outline-variant dark:bg-dark-surface">
-      <div class="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-gutter-lg px-gutter-md md:px-page-margin">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-gutter-lg px-gutter-md md:px-page-margin">
         <NuxtLink to="/" class="flex shrink-0 items-baseline gap-gutter-md">
           <span
             data-design-text-token="title-lg"
@@ -128,7 +128,9 @@ function isActive(to: string): boolean {
         </div>
       </nav>
     </header>
-
-    <slot />
+    <div class="flex-1">
+      <slot />
+    </div>
+        <AppFooter />
   </div>
 </template>
